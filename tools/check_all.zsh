@@ -4,6 +4,7 @@
 # 終了コード 0=全部PASS / 1=どれか不合格
 ROOT="${0:A:h:h}"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+HRUN="/Users/shigemurasatoshi/dev/AI_Operating_Vault/50_tools/headless_run.zsh"   # 画面なしブラウザは 時間上限つき・残骸なしの この道具だけで 開く
 DEFAULTS="/Users/shigemurasatoshi/dev/AI_Operating_Vault/30_generated/governance/cc_harness/kid_app/tools/check_defaults.py"
 LOG="$ROOT/logs/check_$(date +%Y%m%d_%H%M%S).log"
 FAILFILE="$ROOT/logs/.check_fail"
@@ -14,7 +15,10 @@ print "== 1/9 組み立て =="
 /usr/bin/python3 "$ROOT/tools/build_app.py" || touch "$FAILFILE"
 print "== 2/9 古い書き方だけか（src/*.js・index.html） =="
 /usr/bin/python3 "$ROOT/tools/check_es5.py" --selftest || touch "$FAILFILE"
-/usr/bin/python3 "$ROOT/tools/check_es5.py" "$ROOT/src/core.js" "$ROOT/src/bench.js" "$ROOT/src/gen.js" "$ROOT/src/ui.js" "$ROOT/index.html" || touch "$FAILFILE"
+/usr/bin/python3 "$ROOT/tools/check_es5.py" "$ROOT/src/zlink.js" "$ROOT/src/core.js" "$ROOT/src/bench.js" "$ROOT/src/gen.js" "$ROOT/src/ui.js" "$ROOT/index.html" || touch "$FAILFILE"
+# ずかんの つながり（zlink.js）は 6本 共通＝正本（~/dev/zukan-hub/client/zlink.js）と 同じか
+ZLM=$(md5 -q "$ROOT/src/zlink.js" 2>/dev/null); ZLO=$(md5 -q /Users/shigemurasatoshi/dev/zukan-hub/client/zlink.js 2>/dev/null)
+if [[ -n "$ZLM" && "$ZLM" == "$ZLO" ]]; then print "✓ zlink.js は 正本と 同じ（$ZLM）"; else print "✕ zlink.js が 正本と ちがう（$ZLM・$ZLO）"; touch "$FAILFILE"; fi
 print "== 3/9 字の在庫（絵文字なし） =="
 /usr/bin/python3 "$ROOT/tools/check_chars.py" "$ROOT/index.html" "$ROOT/README.md" || touch "$FAILFILE"
 print "== 3b/9 子どもの画面の漢字（おとなのひと の画面は除く） =="
@@ -34,7 +38,7 @@ print "== 5/9 自己点検（ブラウザで実行・無音の複製で） =="
 /usr/bin/python3 "$ROOT/tools/mkpage.py" || touch "$FAILFILE"
 rm -rf "$ROOT/logs/img"; cp -R "$ROOT/img" "$ROOT/logs/img" || touch "$FAILFILE"   # 無音の複製から 絵が 見えるように（logs は git に載せない）
 TMP="$ROOT/logs/selftest_dom.html"
-"$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=30000 \
+zsh "$HRUN" 240 "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=30000 \
   --dump-dom "file://$ROOT/tools/test.html" > "$TMP" 2>/dev/null
 RESULT=$(/usr/bin/python3 "$ROOT/tools/read_selftest.py" "$TMP")
 print -r -- "$RESULT"
@@ -42,17 +46,17 @@ print -r -- "$RESULT" | head -1 | grep -q '^PASS=[0-9]* FAIL=0$' || touch "$FAIL
 print -r -- "$RESULT" > "$ROOT/logs/selftest_out.txt"
 /usr/bin/python3 "$DEFAULTS" "$ROOT/logs/selftest_out.txt" || touch "$FAILFILE"
 print "== 6/9 iPad よこおきで 1がめんに おさまるか（1024×640・ぜんぶの がめん・無音の複製で） =="
-FIT=$("$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=60000 \
+FIT=$(zsh "$HRUN" 240 "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=60000 \
   --dump-dom "file://$ROOT/tools/fit_check.html#size=1024x640" 2>/dev/null | sed -n '/<pre id="out">/,/<\/pre>/p' | sed -e 's/<pre id="out">//' -e 's/<\/pre>//')
 print -r -- "$FIT"
 print -r -- "$FIT" | grep -qx 'FIT=PASS' || touch "$FAILFILE"
 print "== 8/9 きめこまかい画面（dpr=2・iPad と同じ）で キャンバスが 育たないか（無音の複製で） =="
-DPR=$("$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=20000 --window-size=1040,700 --force-device-scale-factor=2 \
+DPR=$(zsh "$HRUN" 240 "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=20000 --window-size=1040,700 --force-device-scale-factor=2 \
   --dump-dom "file://$ROOT/tools/dpr_probe.html" 2>/dev/null | sed -n '/<pre id="out">/,/<\/pre>/p' | sed -e 's/<pre id="out">//' -e 's/<\/pre>//')
 print -r -- "$DPR"
 print -r -- "$DPR" | grep -qx 'DPR=PASS' || touch "$FAILFILE"
 print "== 9/9 制限時間＝ぼうが 出て、じかんぎれで ヒント→こたえ、正解で 止まる。せんせいと は よんだよ の あと（無音の複製で） =="
-TMR=$("$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1040,700 \
+TMR=$(zsh "$HRUN" 240 "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1040,700 \
   --dump-dom "file://$ROOT/tools/timer_check.html" 2>/dev/null | sed -n '/<pre id="out">/,/<\/pre>/p' | sed -e 's/<pre id="out">//' -e 's/<\/pre>//')
 print -r -- "$TMR"
 print -r -- "$TMR" | grep -qx 'TIMER=PASS' || touch "$FAILFILE"

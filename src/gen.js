@@ -1756,6 +1756,7 @@
         }
       }
       for (i = 0; i < WH.PICS.length; i++) { try { WH.paintPic(canvas, WH.PICS[i].id); WH.paintStage(canvas, 3, WH.PICS[i].id); ok(true, 'T3 pic'); } catch (e2) { ok(false, 'T3 pic ' + WH.PICS[i].id + ' ' + e2); } }
+      for (i = 0; i < WH.zAll().length; i++) { try { WH.paintPic(canvas, WH.zAll()[i].id); WH.paintStage(canvas, 3, WH.zAll()[i].id); ok(true, 'T3 pic'); } catch (e4) { ok(false, 'T3 ずかんの 54ひきの 絵 ' + WH.zAll()[i].id + ' ' + e4); } }
       for (i = 0; i < 4; i++) { try { WH.paintStage(canvas, i, WH.PICS[0].id); ok(true, 'T3 stage'); } catch (e3) { ok(false, 'T3 tree ' + i + ' ' + e3); } }
     }
     /* T4 みのり・レベル・絵の 一覧 */
@@ -1764,11 +1765,46 @@
     ok(WH.addFruits(s, 1)[0].kind === 'stage', 'T4 6こで ようちゅう');
     WH.addFruits(s, 18); ok(s.zukan.length === 1 && s.zukan[0] === WH.PICS[0].id && s.cFruits === 0, 'T4 24こで せいちゅうが ずかんへ');
     ok(WH.STAGE_NAME.join(',') === 'たまご,ようちゅう,さなぎ,せいちゅう', 'T4 そだちの なまえ＝たまご ようちゅう さなぎ せいちゅう');
+    /* ZL＝ずかんの つながり（v6・zlink.js・6本 共通の 部品）＝通信は しない 作り物で */
     (function () {
-      var gone = ['sakana', 'katatsumuri', 'kotori', 'imomushi', 'kaeru'], k2, bad2 = 0, t = { zukan: ['sakana', 'tentoumushi', 'kaeru', 'herakuresu_ookabuto'] };
-      for (k2 = 0; k2 < gone.length; k2++) { if (WH.picById(gone[k2])) { bad2++; } }
-      ok(bad2 === 0 && WH.PICS.length === 3 + WH.ZUKAN_IMGS.length, 'T4 ずかんは 虫だけ（' + WH.PICS.length + 'ひき・虫いがい ' + bad2 + '）');
-      ok(WH.cleanZukan(t) === 2 && t.zukan.join(',') === 'tentoumushi,herakuresu_ookabuto', 'T4 古い きろくの 虫いがい を 外す（' + t.zukan.join(',') + '）');
+      var ZL = global.ZL, r, r0, k2, bad2 = [], all, t, lapEv, s2, keepZL;
+      if (!ZL || !ZL.selfTest) { ok(false, 'ZL ずかんの つながり（zlink.js）が 読みこまれていない'); return; }
+      r = ZL.selfTest(); pass += r.pass; fail += r.fail; out = out.concat(r.lines); r0 = r.pass + r.fail;
+      ok(ZL.APPS.indexOf(WH.ZL_APP) >= 0 && WH.ZL_APP === 'wake', 'ZL アプリ名は wake');
+      /* Z6 自前の 絵（線画 3つ＋甲虫44種）の 記号は 全部 許可表に ある */
+      for (k2 = 0; k2 < WH.PICS.length; k2++) { if (ZL.ALLOW.indexOf(WH.PICS[k2].id) < 0) { bad2.push(WH.PICS[k2].id); } }
+      ok(bad2.length === 0 && WH.PICS.length === 3 + WH.ZUKAN_IMGS.length, 'ZL 自前の 絵の 記号 ' + WH.PICS.length + 'こ が 全部 許可表に ある（ない ' + bad2.join(',') + '）');
+      /* ずかんの 並び＝44種（今の 並び）の あとに そのほか 10 */
+      all = WH.zAll(); bad2 = [];
+      for (k2 = 0; k2 < all.length; k2++) { if (all[k2].id !== ZL.ALLOW[k2] || all[k2].name !== ZL.nameOf(all[k2].id) || !WH.picById(all[k2].id)) { bad2.push(all[k2].id); } }
+      ok(all.length === 54 && bad2.length === 0, 'ZL ずかんは 54ひき（44種＋そのほか 10・なまえは ZL.nameOf・絵が ある）（' + all.length + '・ちがう ' + bad2.join(',') + '）');
+      /* Z8 表に 無い 記号だけ 外す（54の 記号は 消さない） */
+      t = { zukan: ['sakana', 'tentoumushi', 'zz_bad', 'herakuresu_ookabuto', 'zou', 'erefasu_zoukabuto'] };
+      ok(WH.cleanZukan(t) === 1 && t.zukan.join(',') === 'sakana,tentoumushi,herakuresu_ookabuto,zou,erefasu_zoukabuto', 'ZL きろくの そうじは 54の 記号を 消さない（' + t.zukan.join(',') + '）');
+      /* Z7 つぎの 虫 */
+      s2 = WH.freshState(); s2.zl = { gen: 0, ids: [WH.PICS[0].id, WH.PICS[1].id] };
+      r = WH.addFruits(s2, 24);
+      ok(r.length === 1 && r[0].kind === 'visitor' && r[0].id === WH.PICS[2].id && s2.cIndex === 3 && s2.zukan.join(',') === WH.PICS[2].id, 'ZL つぎの 虫は ほかの アプリで 見つけた 虫を とばす（' + (r[0] && r[0].id) + '・' + s2.cIndex + '）');
+      s2 = WH.freshState(); s2.zl = { gen: 0, ids: [] }; for (k2 = 0; k2 < WH.PICS.length; k2++) { s2.zl.ids.push(WH.PICS[k2].id); }
+      r = WH.addFruits(s2, 24);
+      ok(r.length === 1 && r[0].id === 'erefasu_zoukabuto' && s2.cIndex === 0 && WH.picById(r[0].id).name === 'エレファスゾウカブト', 'ZL 自分の 並びが 全体で そろったら「そのほか」から・位置は 進めない（' + (r[0] && r[0].id) + '・' + s2.cIndex + '）');
+      s2 = WH.freshState(); s2.zl = { gen: 0, ids: ZL.ALLOW.slice(0) }; s2.cIndex = 5;
+      r = WH.addFruits(s2, 24);
+      ok(r.length === 1 && r[0].id === WH.PICS[5].id && s2.cIndex === 6 && s2.lap === 0, 'ZL 全体で そろったら 今までの 選び方（' + (r[0] && r[0].id) + '・' + s2.cIndex + '）');
+      s2 = WH.freshState(); s2.zl = { gen: 0, ids: ZL.ALLOW.slice(0, 53) }; s2.cIndex = 10;
+      r = WH.addFruits(s2, 24); lapEv = null;
+      for (k2 = 0; k2 < r.length; k2++) { if (r[k2].kind === 'lap') { lapEv = r[k2]; } }
+      ok(r[0].id === 'zou' && lapEv && lapEv.lap === 1 && s2.lap === 1 && s2.cIndex === WH.PICS.length && WH.nextPicId(s2) === WH.PICS[0].id, 'ZL さいごの 1ぴきで 全体が そろった＝今までの 終わり方（ぜんぶ そろった・つぎは 並びの はじめ）（' + r[0].id + '・' + s2.lap + '・' + s2.cIndex + '）');
+      r = WH.addFruits(s2, 24);
+      ok(r.length === 1 && r[0].id === WH.PICS[0].id && s2.cIndex === WH.PICS.length + 1, 'ZL そろった あとは 2しゅうめ（' + (r[0] && r[0].id) + '）');
+      /* ZL が 無い ときは 今までの まま */
+      keepZL = global.ZL; global.ZL = undefined;
+      try {
+        s2 = WH.freshState(); s2.cIndex = WH.PICS.length - 1;
+        r = WH.addFruits(s2, 24);
+        ok(r.length === 2 && r[0].id === WH.PICS[WH.PICS.length - 1].id && r[1].kind === 'lap' && s2.lap === 1, 'ZL が 無くても 今までの 選び方と 終わり方');
+      } finally { global.ZL = keepZL; }
+      out.push('ZL OK ずかんの つながり（zlink.js 版' + ZL.VERSION + ' の 自己点検 ' + r0 + 'こう・54ひき・つぎの 虫は 控えを とばす・全体で そろったら 今までの 終わり方・表に ない 記号だけ そうじ）');
     })();
     ok(WH.nextLevel(1, 4, 5) === 2 && WH.nextLevel(3, 5, 5) === 3 && WH.nextLevel(2, 2, 5) === 1 && WH.nextLevel(1, 1, 5) === 1 && WH.nextLevel(2, 3, 5) === 2, 'T4 レベルの 上げ下げ');
     ok(WH.ITEMS.length === 66, 'T4 絵は 66');

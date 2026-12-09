@@ -1,8 +1,8 @@
 CACHE MANIFEST
-# わけを はなそう はんすう 5
-# index.html md5 e019c0540564b48d674f043022fab794
+# わけを はなそう はんすう 6
+# index.html md5 8aad9b6d45e700df8809f686789afeee
 # icon.png md5 e8f791ebfe353a86d5f9d0e09d3dc018
-# img 110 files md5 be5e5fcaf1670740e91c9285934ec8c0
+# img 120 files md5 2a992a26797054c795062ecc0b2f8838
 
 CACHE:
 ./
@@ -118,6 +118,16 @@ img/zukan/tarandusu_ootsuya.png
 img/zukan/tenaga_kogane.png
 img/zukan/yamato_tamamushi.png
 img/zukan/yooroppa_miyama.png
+img/zo/chou.png
+img/zo/erefasu_zoukabuto.png
+img/zo/imomushi.png
+img/zo/kabutomushi.png
+img/zo/kaeru.png
+img/zo/katatsumuri.png
+img/zo/kotori.png
+img/zo/sakana.png
+img/zo/tentoumushi.png
+img/zo/zou.png
 
 NETWORK:
 *

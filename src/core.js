@@ -7,8 +7,10 @@
 
   var WH = {};
   /* このファイルを直したら この数字を +1 する。version.txt にも同じ数字を書く（build_app.py が照合する） */
-  WH.APP_VERSION = 5;
+  WH.APP_VERSION = 6;
   WH.SCHEMA = 1;
+  /* ずかんの つながり（src/zlink.js・6本 共通の 部品）で つかう アプリ名。記録は S.zl（控え）と S.zlOn（つなぐ設定）＝wake_hanaso_v1 の 中 */
+  WH.ZL_APP = 'wake';
   /* 端末にしまう記録の名前は 全部 wake_ で始める（K29＝同じ公開先の 他のアプリの記録を 上書きしない） */
   WH.STORE_KEY = 'wake_hanaso_v1';
   WH.UPD_KEY = 'wake_upd';
@@ -375,19 +377,18 @@
   ];
   var ZIMG = {};
   WH.onImgReady = null;
-  function zimg(id) {
+  function zimg(id, dir) {
     var im;
     if (!ZIMG[id]) {
       im = new global.Image();
       im.onload = function () { if (WH.onImgReady) { try { WH.onImgReady(id); } catch (e) { /* 描き直しは 任意 */ } } };
-      im.src = 'img/zukan/' + id + '.png';
+      im.src = 'img/' + (dir || 'zukan') + '/' + id + '.png';
       ZIMG[id] = im;
     }
     return ZIMG[id];
   }
-  WH.preloadZukan = function () { var i; for (i = 0; i < ZUKAN_IMGS.length; i++) { zimg(ZUKAN_IMGS[i][0]); } };
-  function drawZukanImg(ctx, id) {
-    var im = zimg(id);
+  function drawZukanImg(ctx, id, dir) {
+    var im = zimg(id, dir);
     if (im.complete && im.naturalWidth > 0) { ctx.drawImage(im, -50, -50, 100, 100); }
     else { circle(ctx, 0, 0, 36, COL.kami, COL.sumi, 2.5); text(ctx, '?', 0, 2, 40, COL.sumi); }
   }
@@ -398,29 +399,88 @@
     }
   })();
   WH.ZUKAN_IMGS = ZUKAN_IMGS;
+  /* PICS＝この アプリの 並び（47＝線画 3つ＋甲虫44種）。つぎの 虫は この 並びで 選ぶ */
   WH.PICS = PICS;
   var PIC_BY_ID = {};
   (function () { var i; for (i = 0; i < PICS.length; i++) { PIC_BY_ID[PICS[i].id] = PICS[i]; } })();
+  /* そのほか（v6・ずかんの つながり）＝ZL.OTHER の うち 線画の ない もの。絵は img/zo/<記号>.png（あつめばの 共通の 絵）。並びには 入れない */
+  var PICS_OTHER = [];
+  (function () {
+    var o = global.ZL && global.ZL.OTHER ? global.ZL.OTHER : [], i;
+    for (i = 0; i < o.length; i++) {
+      if (PIC_BY_ID[o[i]]) { continue; }
+      PIC_BY_ID[o[i]] = { id: o[i], name: global.ZL.nameOf(o[i]), img: true, draw: (function (id) { return function (ctx) { drawZukanImg(ctx, id, 'zo'); }; })(o[i]) };
+      PICS_OTHER.push(PIC_BY_ID[o[i]]);
+    }
+  })();
+  WH.PICS_OTHER = PICS_OTHER;
   WH.picById = function (id) { return PIC_BY_ID[id]; };
-  /* 端末に のこった 古い ずかんの きろく（さかな など＝v2 まで）を 外す。外した 数を かえす */
+  WH.preloadZukan = function () { var i; for (i = 0; i < ZUKAN_IMGS.length; i++) { zimg(ZUKAN_IMGS[i][0]); } for (i = 0; i < PICS_OTHER.length; i++) { zimg(PICS_OTHER[i].id, 'zo'); } };
+  /* ずかんの 画面の 並び（v6）＝甲虫44種（今の 並び）の あとに ZL.OTHER の 10（ZL.nameOf の 名前）＝54ひき */
+  var ZALL = null;
+  WH.zAll = function () {
+    var i, o;
+    if (ZALL) { return ZALL; }
+    ZALL = [];
+    for (i = 0; i < ZUKAN_IMGS.length; i++) { ZALL.push({ id: ZUKAN_IMGS[i][0], name: ZUKAN_IMGS[i][1] }); }
+    o = global.ZL && global.ZL.OTHER ? global.ZL.OTHER : ['kabutomushi', 'tentoumushi', 'chou'];
+    for (i = 0; i < o.length; i++) { if (PIC_BY_ID[o[i]]) { ZALL.push({ id: o[i], name: global.ZL ? global.ZL.nameOf(o[i]) : PIC_BY_ID[o[i]].name }); } }
+    return ZALL;
+  };
+  /* 端末に のこった ずかんの きろくから 表に 無い 記号を 外す。外した 数を かえす。
+     v6＝54ひき（ZL.ALLOW＝甲虫44種＋そのほか 10）の 記号は 消さない */
+  function zlAllowed(id) {
+    var a = global.ZL && global.ZL.ALLOW ? global.ZL.ALLOW : [], i;
+    for (i = 0; i < a.length; i++) { if (a[i] === id) { return true; } }
+    return false;
+  }
   function cleanZukan(s) {
     var i, out = [], n0;
     if (!s || !s.zukan || !s.zukan.length) { return 0; }
     n0 = s.zukan.length;
-    for (i = 0; i < s.zukan.length; i++) { if (PIC_BY_ID[s.zukan[i]]) { out.push(s.zukan[i]); } }
+    for (i = 0; i < s.zukan.length; i++) { if (PIC_BY_ID[s.zukan[i]] || zlAllowed(s.zukan[i])) { out.push(s.zukan[i]); } }
     s.zukan = out;
     return n0 - out.length;
   }
   WH.cleanZukan = cleanZukan;
 
+  /* つぎの 虫（v6・ずかんの つながり）＝この アプリの 並び（PICS）を いまの 位置から 見て、全体（ほかの アプリの 控え S.zl も）で まだの 最初。
+     並びが そろったら 全体で まだの「そのほか」（step=-1＝位置は 進めない）。全体で まだが 0 か ZL が 無い・例外なら null＝今までの 選び方 */
+  function zlNext(s) {
+    var order = [], i, r = null;
+    try {
+      if (global.ZL && global.ZL.nextId) {
+        for (i = 0; i < PICS.length; i++) { order.push(PICS[i].id); }
+        r = global.ZL.nextId(WH.ZL_APP, order, s.cIndex % PICS.length, s.zukan || [], s.zl || null);
+      }
+    } catch (e) { r = null; }
+    return (r && PIC_BY_ID[r.id]) ? r : null;
+  }
+  /* 全体で そろったか（ZL が 無い・例外なら false） */
+  function zlDone(s) {
+    try { return !!(global.ZL && global.ZL.left && global.ZL.left(WH.ZL_APP, s.zukan || [], s.zl || null).length === 0); } catch (e) { return false; }
+  }
+  /* はじめの がめんの「〜に なるかな？」＝つぎに うまれる 虫（記録は 変えない） */
+  WH.nextPicId = function (s) { var r = zlNext(s); return r ? r.id : PICS[s.cIndex % PICS.length].id; };
+
   function addFruits(s, n) {
-    var events = [], before = stageOf(s.cFruits), after, id;
+    var events = [], before = stageOf(s.cFruits), after, id, r;
     s.total += n; s.cFruits += n;
     while (s.cFruits >= GROW[3]) {
-      id = PICS[s.cIndex % PICS.length].id;
-      s.zukan.push(id); events.push({ kind: 'visitor', id: id });
-      s.cFruits -= GROW[3]; s.cIndex += 1;
-      if (s.cIndex % PICS.length === 0) { s.lap += 1; events.push({ kind: 'lap', lap: s.lap }); }
+      r = zlNext(s);
+      if (r) {
+        id = r.id;
+        if (r.step >= 0) { s.cIndex += r.step + 1; }
+        s.zukan.push(id); events.push({ kind: 'visitor', id: id });
+        s.cFruits -= GROW[3];
+        /* 全体で 54ひき そろった＝今までの 終わり方（ぜんぶ そろった・つぎの しゅうは 並びの はじめから） */
+        if (zlDone(s)) { s.lap += 1; s.cIndex = s.lap * PICS.length; events.push({ kind: 'lap', lap: s.lap }); }
+      } else {
+        id = PICS[s.cIndex % PICS.length].id;
+        s.zukan.push(id); events.push({ kind: 'visitor', id: id });
+        s.cFruits -= GROW[3]; s.cIndex += 1;
+        if (s.cIndex % PICS.length === 0) { s.lap += 1; events.push({ kind: 'lap', lap: s.lap }); }
+      }
       before = 0;
     }
     after = stageOf(s.cFruits);

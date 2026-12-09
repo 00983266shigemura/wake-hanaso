@@ -16,7 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-PARTS = [('<!--CORE_JS-->', 'core.js'), ('<!--BENCH_JS-->', 'bench.js'), ('<!--GEN_JS-->', 'gen.js'), ('<!--UI_JS-->', 'ui.js')]
+PARTS = [('<!--ZLINK_JS-->', 'zlink.js'), ('<!--CORE_JS-->', 'core.js'), ('<!--BENCH_JS-->', 'bench.js'), ('<!--GEN_JS-->', 'gen.js'), ('<!--UI_JS-->', 'ui.js')]
 
 
 def read(p):
@@ -67,7 +67,14 @@ def main():
     n_z = len(re.findall(r"\['[a-z_]+', '[^']+'\]", srcs['core.js'].split('var ZUKAN_IMGS')[1].split('];')[0])) if 'var ZUKAN_IMGS' in srcs['core.js'] else 0
     if len(zimgs) != n_z:
         sys.exit('✕ img/zukan/ の絵（%d枚）と core.js の ZUKAN_IMGS（%d）が合いません' % (len(zimgs), n_z))
-    imgs = imgs + zimgs
+    # ずかんの「そのほか」（img/zo/<記号>.png・v6）は 共通の 部品 zlink.js の Z.OTHER と 同じ 名前・同じ 数
+    zo = re.search(r"Z\.OTHER = \[([^\]]*)\]", srcs['zlink.js'])
+    zoids = re.findall(r"'([a-z_]+)'", zo.group(1)) if zo else []
+    zodir = os.path.join(ROOT, 'img', 'zo')
+    zoimgs = sorted(f for f in os.listdir(zodir) if f.endswith('.png')) if os.path.isdir(zodir) else []
+    if len(zoids) != 10 or zoimgs != sorted(z + '.png' for z in zoids):
+        sys.exit('✕ img/zo/ のそのほか（%d枚）と zlink.js の Z.OTHER（%d）が合いません' % (len(zoimgs), len(zoids)))
+    imgs = imgs + zimgs + ['zo/' + f for f in zoimgs]
     manifest = (
         'CACHE MANIFEST\n'
         '# わけを はなそう はんすう %d\n'
