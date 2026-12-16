@@ -7,7 +7,7 @@
 
   var WH = {};
   /* このファイルを直したら この数字を +1 する。version.txt にも同じ数字を書く（build_app.py が照合する） */
-  WH.APP_VERSION = 8;
+  WH.APP_VERSION = 9;
   WH.SCHEMA = 1;
   /* ずかんの つながり（src/zlink.js・6本 共通の 部品）で つかう アプリ名。記録は S.zl（控え）と S.zlOn（つなぐ設定）＝wake_hanaso_v1 の 中 */
   WH.ZL_APP = 'wake';
@@ -403,7 +403,7 @@
   WH.PICS = PICS;
   var PIC_BY_ID = {};
   (function () { var i; for (i = 0; i < PICS.length; i++) { PIC_BY_ID[PICS[i].id] = PICS[i]; } })();
-  /* そのほか（v6・ずかんの つながり）＝ZL.OTHER の うち 線画の ない もの。絵は img/zo/<記号>.png（あつめばの 共通の 絵）。並びには 入れない */
+  /* そのほか（v6・ずかんの つながり）＝ZL.OTHER（v9＝前の 10＋足した 54＝64）の うち 線画の ない もの。絵は img/zo/<記号>.png（あつめばの 共通の 絵）。並びには 入れない */
   var PICS_OTHER = [];
   (function () {
     var o = global.ZL && global.ZL.OTHER ? global.ZL.OTHER : [], i;
@@ -416,7 +416,7 @@
   WH.PICS_OTHER = PICS_OTHER;
   WH.picById = function (id) { return PIC_BY_ID[id]; };
   WH.preloadZukan = function () { var i; for (i = 0; i < ZUKAN_IMGS.length; i++) { zimg(ZUKAN_IMGS[i][0]); } for (i = 0; i < PICS_OTHER.length; i++) { zimg(PICS_OTHER[i].id, 'zo'); } };
-  /* ずかんの 画面の 並び（v6）＝甲虫44種（今の 並び）の あとに ZL.OTHER の 10（ZL.nameOf の 名前）＝54ひき */
+  /* ずかんの 画面の 並び（v6）＝甲虫44種（今の 並び）の あとに ZL.OTHER（ZL.nameOf の 名前）。v9＝ZL.OTHER が 64 に なり 108ひき（ZL.ALLOW と 同じ 並び） */
   var ZALL = null;
   WH.zAll = function () {
     var i, o;
@@ -428,7 +428,7 @@
     return ZALL;
   };
   /* 端末に のこった ずかんの きろくから 表に 無い 記号を 外す。外した 数を かえす。
-     v6＝54ひき（ZL.ALLOW＝甲虫44種＋そのほか 10）の 記号は 消さない */
+     v6＝ZL.ALLOW（v9＝108ひき＝甲虫44種＋そのほか 64）の 記号は 消さない */
   function zlAllowed(id) {
     var a = global.ZL && global.ZL.ALLOW ? global.ZL.ALLOW : [], i;
     for (i = 0; i < a.length; i++) { if (a[i] === id) { return true; } }
@@ -473,7 +473,7 @@
         if (r.step >= 0) { s.cIndex += r.step + 1; }
         s.zukan.push(id); events.push({ kind: 'visitor', id: id });
         s.cFruits -= GROW[3];
-        /* 全体で 54ひき そろった＝今までの 終わり方（ぜんぶ そろった・つぎの しゅうは 並びの はじめから） */
+        /* 全体（v9＝108ひき）が そろった＝今までの 終わり方（ぜんぶ そろった・つぎの しゅうは 並びの はじめから） */
         if (zlDone(s)) { s.lap += 1; s.cIndex = s.lap * PICS.length; events.push({ kind: 'lap', lap: s.lap }); }
       } else {
         id = PICS[s.cIndex % PICS.length].id;

@@ -138,6 +138,29 @@ document.getElementById('f').onload = function () {
     if (meas('homeafter')) { stop(); }
     el('zukan-btn').click();
     if (meas('zukan')) { stop(); }
+    /* v9＝なかま 5つの ずかんの がめん（ふだん＝まだの わく と、おとなの「ぜんぶ みる」＝108ひき とも 絵と なまえ）も「ぜんぶの がめん」に 入れる。
+       #shot=zukan_<なかま> ／ zukan_all_<なかま> で 撮影 */
+    var zt = el('zukan-cats').getElementsByTagName('button'), zi, zc, zseen = 0, zrow, zcards, zk, zbox;
+    var zmeasure = function (tag) {
+      zcards = el('zukan-list').getElementsByClassName('zcard'); zseen += zcards.length;
+      zbox = el('zukan-list').getBoundingClientRect();
+      for (zk = 0; zk < zcards.length; zk++) {
+        zrow = zcards[zk].getBoundingClientRect();
+        if (zrow.bottom > H + 0.5 || zrow.right > W + 0.5 || zrow.left < -0.5 || zrow.bottom > zbox.bottom + 0.5) { fails.push(tag + ' わく ' + zk + ' が はみだす（' + Math.round(zrow.right) + 'x' + Math.round(zrow.bottom) + '）'); break; }
+      }
+      if (zcards.length !== w.ZL.inCat(zc).length) { fails.push(tag + ' わくの かず ' + zcards.length); }
+      if (el('zukan-cats').getElementsByClassName('now').length !== 1) { fails.push(tag + ' いまの なかまの しるしが 1つで ない'); }
+      for (zk = 0; zk < zt.length; zk++) { zrow = zt[zk].getBoundingClientRect(); if (zt[zk].scrollWidth > zt[zk].clientWidth + 1 || zrow.right > W + 0.5) { fails.push(tag + ' なかまの ボタンの 字が はみだす ' + zt[zk].textContent); break; } }
+      if (meas(tag)) { stop(); }
+    };
+    if (zt.length !== 5) { fails.push('zukan なかまの ボタンが 5つで ない（' + zt.length + '）'); }
+    for (zi = 0; zi < zt.length; zi++) { zc = zt[zi].getAttribute('data-c'); zt[zi].click(); zmeasure('zukan_' + zc); }
+    el('zukan-back').click();
+    el('grown-zukan-all').click();
+    zt = el('zukan-cats').getElementsByTagName('button');
+    for (zi = 0; zi < zt.length; zi++) { zc = zt[zi].getAttribute('data-c'); zt[zi].click(); zmeasure('zukan_all_' + zc); }
+    if (zseen !== 216) { fails.push('zukan なかま 5つ×2で 216 わくに ならない（' + zseen + '）'); }
+    put('ZUKAN なかま=' + zt.length + ' わく=' + zseen);
     el('zukan-back').click();
     var ev = d.createEvent('MouseEvents'); ev.initEvent('mousedown', true, true); el('grown-btn').dispatchEvent(ev);
     w.setTimeout(function () {

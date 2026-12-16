@@ -445,27 +445,56 @@
   }
 
   /* ================= ずかん（うまれた むし） ================= */
-  var Z = { page: 0, per: 10, all: false };
+  /* v9＝108ひき。1がめんに 入らないので なかま（ZL.CATS の 5つ）で きりかえる。Z.cat＝いまの なかま（'' は はじめの なかま） */
+  var Z = { cat: '', all: false };
+  function zCats() { try { if (global.ZL && global.ZL.CATS && global.ZL.CATS.length && global.ZL.catOf) { return global.ZL.CATS; } } catch (e) { /* 部品が 無ければ きりかえ なし */ } return null; }
+  /* なかまの ボタン＝なまえ と「もっている かず／その なかまの かず」。ボタンは 1回だけ 作り、あとは 字と しるしだけ 書きかえる */
+  function renderCats(cats, list) {
+    var box = el('zukan-cats'), i, k, b, n, m, bs;
+    if (!box) { return; }
+    if (!cats) { box.innerHTML = ''; return; }
+    bs = box.getElementsByTagName('button');
+    if (bs.length !== cats.length) {
+      box.innerHTML = '';
+      for (i = 0; i < cats.length; i++) { b = doc.createElement('button'); b.className = 'ztab'; b.setAttribute('data-c', cats[i][0]); box.appendChild(b); }
+      bs = box.getElementsByTagName('button');
+    }
+    for (i = 0; i < cats.length; i++) {
+      n = 0; m = 0;
+      for (k = 0; k < list.length; k++) { if (global.ZL.catOf(list[k].id) === cats[i][0]) { m++; if (zGot(list[k].id)) { n++; } } }
+      setText(bs[i], cats[i][1] + ' ' + n + '／' + m);
+      if (cats[i][0] === Z.cat) { addCls(bs[i], 'now'); } else { delCls(bs[i], 'now'); }
+    }
+  }
+  function onCat(ev) {
+    var t = ev.target || ev.srcElement, n = 0, c;
+    while (t && n < 3) {
+      c = t.getAttribute ? t.getAttribute('data-c') : null;
+      if (c) { closeBig(); Z.cat = c; renderZukan(); return; }
+      t = t.parentNode; n++;
+    }
+  }
   function renderZukan() {
-    var box = el('zukan-list'), i, pic, card, got, cv, list = WH.zAll(), pages = Math.ceil(list.length / Z.per), from, to;
-    if (Z.page < 0) { Z.page = 0; } if (Z.page > pages - 1) { Z.page = pages - 1; }
-    from = Z.page * Z.per; to = Math.min(list.length, from + Z.per);
+    var box = el('zukan-list'), i, pic, card, got, cv, list = WH.zAll(), cats = zCats(), okCat = false, sz;
+    if (cats) { for (i = 0; i < cats.length; i++) { if (cats[i][0] === Z.cat) { okCat = true; } } if (!okCat) { Z.cat = cats[0][0]; } }
+    /* iPad よこおき＝9れつ×4だん（64px の え）。ほかの むきは 今までの 大きさ */
+    sz = (global.innerWidth >= 900 && global.innerWidth > global.innerHeight) ? 64 : 120;
+    renderCats(cats, list);
     box.innerHTML = '';
-    for (i = from; i < to; i++) {
+    for (i = 0; i < list.length; i++) {
       pic = list[i];
+      if (cats && global.ZL.catOf(pic.id) !== Z.cat) { continue; }
       got = zGot(pic.id);
       if (Z.all && !got) { got = 1; }
       /* もっている 1ぴき＝ボタン（タップで おおきな え＋かいせつ）。まだの わくは ひらかない（K9＝予告で つらない） */
       card = doc.createElement(got ? 'button' : 'div'); card.className = 'zcard' + (got ? '' : ' none');
       if (got) { card.setAttribute('data-z', String(i)); card.onclick = openBig; }
-      cv = doc.createElement('canvas'); sizeCanvas(cv, 120, 120); card.appendChild(cv);
+      cv = doc.createElement('canvas'); sizeCanvas(cv, sz, sz); card.appendChild(cv);
       card.appendChild(doc.createElement('div')).textContent = got ? pic.name + (got > 1 ? ' ×' + got : '') : '？？？';
       box.appendChild(card);
       if (got) { WH.paintPic(cv, pic.id); } else { WH.paintStage(cv, 0, pic.id); }
     }
-    setText(el('zukan-page'), (Z.page + 1) + ' ／ ' + pages + ' ページ（' + (Z.all ? 'ぜんぶ みる' : zCount() + '／' + list.length + ' ひき') + '）');
-    el('zukan-prev').style.visibility = Z.page > 0 ? 'visible' : 'hidden';
-    el('zukan-next').style.visibility = Z.page < pages - 1 ? 'visible' : 'hidden';
+    setText(el('zukan-page'), Z.all ? 'ぜんぶ みる' : 'ぜんぶで ' + zCount() + '／' + list.length + ' ひき');
   }
   /* ずかんの おおきな え＋かいせつ（しげ指示 12/9「押したら説明が出るように」）＝なまえ と かいせつ 3ぎょう。
      かいせつは 共通の 部品（ZL.descOf＝6本 同じ文）。部品が 無い ときは なまえ だけ */
@@ -642,10 +671,9 @@
     on('mode-sensei', function () { S.mode = 'sensei'; WH.saveState(S); renderHome(); });
     on('ready-go', beginFromReady);
     on('ready-back', function () { renderHome(); show('home'); });
-    on('zukan-btn', function () { Z.page = 0; Z.all = false; renderZukan(); show('zukan'); });
-    on('zukan-prev', function () { Z.page--; renderZukan(); });
-    on('zukan-next', function () { Z.page++; renderZukan(); });
-    on('grown-zukan-all', function () { Z.page = 0; Z.all = true; renderZukan(); show('zukan'); });
+    on('zukan-btn', function () { Z.cat = ''; Z.all = false; renderZukan(); show('zukan'); });
+    on('zukan-cats', onCat);
+    on('grown-zukan-all', function () { Z.cat = ''; Z.all = true; renderZukan(); show('zukan'); });
     WH.preloadZukan();
     on('zukan-back', function () { closeBig(); Z.all = false; renderHome(); show('home'); });
     on('zb-close', closeBig);
@@ -692,6 +720,7 @@
     global.addEventListener('resize', function () {
       if (screen === 'play' && G) { if (WH.hasStem(G.qs[G.idx])) { WH.paintStem(G.qs[G.idx], el('q-stem'), G.hint); } paintChoices(); }
       if (screen === 'home') { renderHome(); }
+      if (screen === 'zukan') { renderZukan(); }
     }, false);
     WH.snd.on = (S.sound !== false); WH.snd.voice = (S.voice !== false);
     on('grown-snd-test', sndTest);
@@ -809,32 +838,50 @@
     rateWhy(2); ok(G.done === true && G.fruits >= 2, 'おはなし＝はなせた で みのり');
     S.mode = 'hitori'; startRound('hanashi'); q = G.qs[G.idx]; ok(q.kind !== 'open', 'ひとりで＝おはなしの 型でも こたえの ある もんだい に なる');
     stopTimer(); renderHome(); show('home'); TM.on = true;
-    /* ZL＝ずかんの つながり（P10＝パソコンの 検査からは 何も 送らない・控えの 虫は 色・54ひき） */
+    /* ZL＝ずかんの つながり（P10＝パソコンの 検査からは 何も 送らない・控えの 虫は 色・v9＝108ひき・なかま 5つで きりかえ） */
     (function () {
-      var keepZl = S.zl, keepZ = S.zukan, keepOn = S.zlOn, a, b, cards, names = '', pg, list = WH.zAll();
+      var keepZl = S.zl, keepZ = S.zukan, keepOn = S.zlOn, a, b, cards, names = '', pg, list = WH.zAll(), tabs, cnt = [], sum = 0, nowN = 0, t1z, t2z, ZLc = global.ZL;
       ok(!!el('grown-zl') && el('grown-zl').options.length === 2 && el('grown-zl').options[0].value === 'auto' && el('grown-zl').options[1].value === 'on', 'ZL おとなのひと に つなぐ の 切りかえ（じどう・この端末も）');
       S.zlOn = false; zlSync();
       ok(doc.querySelectorAll('script[src*="script.google.com"]').length === 0, 'ZL パソコンの 検査からは あつめばへ 何も 送らない（差し込み 0）');
       renderGrown(); ok(el('grown-ver').textContent.indexOf('ずかんの つながり ') > 0 && el('grown-zl').value === 'auto', 'ZL おとなのひと の 版の 行に ずかんの つながり（' + el('grown-ver').textContent + '）');
       S.zukan = [list[0].id]; S.zl = { gen: 0, ids: [list[5].id, 'sakana'] };
       a = zGot(list[5].id); b = zGot(list[6].id);
-      ok(a === 1 && b === 0 && zCount() === 3 && list.length === 54, 'ZL ほかの アプリで 見つけた 虫は 色・まだの 虫は たまご・そのほか も 数える（54ひき・' + a + '・' + b + '・' + zCount() + '）');
-      Z.all = false; Z.page = 0; renderZukan(); show('zukan');
+      ok(a === 1 && b === 0 && zCount() === 3 && list.length === 108, 'ZL ほかの アプリで 見つけた 虫は 色・まだの 虫は たまご・そのほか も 数える（108ひき・' + a + '・' + b + '・' + zCount() + '・' + list.length + '）');
+      /* v9＝なかまの きりかえ。はじめは カブトムシ（26）・ぜんぶで 3／108・ボタン 5つ（なまえ と もっている かず／なかまの かず）・いまの なかま だけ now */
+      Z.all = false; Z.cat = ''; renderZukan(); show('zukan');
       pg = el('zukan-page').textContent;
       cards = el('zukan-list').getElementsByClassName('zcard');
-      ok(pg.indexOf('1 ／ 6') === 0 && pg.indexOf('3／54') > 0 && cards.length === 10 && cards[5].className === 'zcard' && cards[6].className.indexOf('none') > 0, 'ZL ずかんの 画面＝54ひき 6ページ・控えの 虫は 色（' + pg + '）');
-      Z.page = 4; renderZukan(); cards = el('zukan-list').getElementsByClassName('zcard');
+      tabs = el('zukan-cats').getElementsByTagName('button');
+      for (k = 0; k < tabs.length; k++) { if (hasCls(tabs[k], 'now')) { nowN++; } }
+      ok(pg.indexOf('3／108') > 0 && cards.length === 26 && cards[5].className === 'zcard' && cards[6].className.indexOf('none') > 0, 'ZL ずかんの 画面＝はじめは カブトムシ 26ひき・ぜんぶで 3／108・控えの 虫は 色（' + pg + '・' + cards.length + '）');
+      ok(tabs.length === 5 && nowN === 1 && hasCls(tabs[0], 'now') && tabs[0].textContent === 'カブトムシ 2／26' && tabs[4].textContent === 'そのほか 1／8' && tabs[1].textContent === 'クワガタ 0／35', 'ZL なかまの ボタン 5つ・いまの なかま だけ しるし（' + (tabs[0] && tabs[0].textContent) + '・' + (tabs[4] && tabs[4].textContent) + '・しるし ' + nowN + '）');
+      /* 5つの なかまを 順に おす＝26・35・27・12・8（あわせて 108）・おした なかま だけ しるし・1ばんめの わくは その なかまの 1ばんめ */
+      for (k = 0; k < tabs.length; k++) {
+        tabs[k].click(); cards = el('zukan-list').getElementsByClassName('zcard');
+        cnt.push(cards.length); sum += cards.length;
+        if (!hasCls(tabs[k], 'now') || el('zukan-cats').getElementsByClassName('now').length !== 1 || Z.cat !== ZLc.CATS[k][0] || cards.length !== ZLc.inCat(ZLc.CATS[k][0]).length) { cnt.push('NG' + k); }
+      }
+      ok(cnt.join(',') === '26,35,27,12,8' && sum === 108, 'ZL なかま 5つを 順に ひらく＝26・35・27・12・8（' + cnt.join(',') + '・あわせて ' + sum + '）');
+      cards = el('zukan-list').getElementsByClassName('zcard');
       for (k = 0; k < cards.length; k++) { names += cards[k].textContent + ','; }
-      ok(names.indexOf('さかな') >= 0 && cards.length === 10, 'ZL そのほか（さかな）が 控えで 色に なる（' + names + '）');
-      Z.page = 5; renderZukan(); cards = el('zukan-list').getElementsByClassName('zcard');
-      ok(cards.length === 4 && el('zukan-page').textContent.indexOf('6 ／ 6') === 0, 'ZL さいごの ページは 4ひき（' + cards.length + '）');
+      ok(Z.cat === 'hoka' && names.indexOf('さかな') >= 0 && cards.length === 8, 'ZL そのほか（さかな）が 控えで 色に なる（' + names + '）');
+      /* なかまの ボタンにも 押した 手ごたえ（K26 と 同じ しくみ）・おとは ほかの ボタンと 同じ（BUTTON の click） */
+      fire(tabs[2], 'touchstart'); t1z = hasCls(tabs[2], 'press'); fire(tabs[2], 'touchend'); t2z = hasCls(tabs[2], 'press');
+      ok(pressTarget(tabs[2]) === tabs[2] && t1z && !t2z && tabs[2].tagName === 'BUTTON' && tabs[2].getElementsByTagName('*').length === 0, 'ZL なかまの ボタンも touchstart で press・touchend で はずれる');
+      /* おとなの「ぜんぶ みる」＝まだの 虫も ボタン（おして 大きな 絵）。ふだんへ もどすと まだの わくは ボタンで ない */
+      Z.all = true; Z.cat = 'kuwagata'; renderZukan();
+      a = el('zukan-list').getElementsByTagName('button').length;
+      Z.all = false; renderZukan();
+      b = el('zukan-list').getElementsByTagName('button').length;
+      ok(a === 35 && b === 0 && el('zukan-list').getElementsByClassName('none').length === 35, 'ZL ぜんぶ みる は 35ひき とも ボタン・ふだんは まだの わくは ボタンで ない（' + a + '・' + b + '）');
       ok(zTotal() === 3, 'ZL はじめの がめんの かず＝自分の 1＋控えだけの 2（' + zTotal() + '）');
       /* 全部 けす やりなおしでも つなぐ 設定は のこる */
       S.zlOn = true; el('reset-2').click();
       ok(S.zlOn === true && S.zukan.length === 0 && !S.zl, 'ZL きろくを ぜんぶ けしても つなぐ 設定は のこる');
       S.zl = keepZl; S.zukan = keepZ; S.zlOn = keepOn; WH.saveState(S);
-      Z.page = 0; renderHome(); show('home');
-      lines.push('ZL OK がめん＝つなぐ の 切りかえ・版の 行・差し込み ' + doc.querySelectorAll('script[src*="script.google.com"]').length + 'けん・ずかん 54ひき 6ページ・ぜんぶ けしても つなぐ 設定は のこる');
+      Z.cat = ''; renderHome(); show('home');
+      lines.push('ZL OK がめん＝つなぐ の 切りかえ・版の 行・差し込み ' + doc.querySelectorAll('script[src*="script.google.com"]').length + 'けん・ずかん 108ひき なかま 5つ（' + cnt.join('・') + '）・ぜんぶ けしても つなぐ 設定は のこる');
     })();
     /* K29 きろくの なまえ */
     keysOk = WH.STORE_KEY.indexOf('wake_') === 0 && WH.UPD_KEY.indexOf('wake_') === 0;

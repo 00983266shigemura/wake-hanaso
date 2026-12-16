@@ -68,11 +68,19 @@ def main():
     if len(zimgs) != n_z:
         sys.exit('✕ img/zukan/ の絵（%d枚）と core.js の ZUKAN_IMGS（%d）が合いません' % (len(zimgs), n_z))
     # ずかんの「そのほか」（img/zo/<記号>.png・v6）は 共通の 部品 zlink.js の Z.OTHER と 同じ 名前・同じ 数
-    zo = re.search(r"Z\.OTHER = \[([^\]]*)\]", srcs['zlink.js'])
-    zoids = re.findall(r"'([a-z_]+)'", zo.group(1)) if zo else []
+    # v9（zlink.js 版4）＝Z.OTHER は Z.OTHER_OLD（前の 10）＋Z.ADD（足した 54）＝64
+    zoids = []
+    for key, want in (('OTHER_OLD', 10), ('ADD', 54)):
+        zo = re.search(r"Z\." + key + r" = \[([^\]]*)\]", srcs['zlink.js'])
+        part = re.findall(r"'([a-z_]+)'", zo.group(1)) if zo else []
+        if len(part) != want:
+            sys.exit('✕ zlink.js の Z.%s が %d こ ではありません（%d）' % (key, want, len(part)))
+        zoids += part
+    if 'Z.OTHER = Z.OTHER_OLD.concat(Z.ADD);' not in srcs['zlink.js']:
+        sys.exit('✕ zlink.js の Z.OTHER の 作り方が 変わっています（Z.OTHER_OLD.concat(Z.ADD) で ない）')
     zodir = os.path.join(ROOT, 'img', 'zo')
     zoimgs = sorted(f for f in os.listdir(zodir) if f.endswith('.png')) if os.path.isdir(zodir) else []
-    if len(zoids) != 10 or zoimgs != sorted(z + '.png' for z in zoids):
+    if len(zoids) != 64 or len(set(zoids)) != 64 or zoimgs != sorted(z + '.png' for z in zoids):
         sys.exit('✕ img/zo/ のそのほか（%d枚）と zlink.js の Z.OTHER（%d）が合いません' % (len(zoimgs), len(zoids)))
     imgs = imgs + zimgs + ['zo/' + f for f in zoimgs]
     manifest = (

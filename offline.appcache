@@ -1,8 +1,8 @@
 CACHE MANIFEST
-# わけを はなそう はんすう 8
-# index.html md5 f33d94493b3540d7b5451a89c4062907
+# わけを はなそう はんすう 9
+# index.html md5 9cdfce10641ac7b31bf520ea8f57e96f
 # icon.png md5 e8f791ebfe353a86d5f9d0e09d3dc018
-# img 120 files md5 f362a76774ee68441933ad59bbfdd449
+# img 174 files md5 bb1c6cf6b72d5f4b197cdf17f699e123
 
 CACHE:
 ./
@@ -118,15 +118,69 @@ img/zukan/tarandusu_ootsuya.png
 img/zukan/tenaga_kogane.png
 img/zukan/yamato_tamamushi.png
 img/zukan/yooroppa_miyama.png
+img/zo/acrocinus_longimanus.png
+img/zo/ambystoma_mexicanum.png
+img/zo/aromia_bungii.png
+img/zo/augosoma_hippocrates.png
+img/zo/batocera_lineolata.png
+img/zo/bufo_japonicus.png
+img/zo/buprestis_novemmaculata.png
+img/zo/chalcosoma_moellenkampi.png
+img/zo/chiasognathus_grantii.png
 img/zo/chou.png
+img/zo/chrysina_resplendens.png
+img/zo/coccinella_septempunctata.png
+img/zo/curculio_glandium.png
+img/zo/cyclommatus_metallifer.png
+img/zo/cynops_ensicauda.png
+img/zo/cynops_pyrrhogaster.png
+img/zo/dicronorhina_derbyana.png
+img/zo/dorcus_curvidens.png
+img/zo/dryophytes_japonicus.png
+img/zo/dynastes_hyllus.png
+img/zo/dynastes_maya.png
+img/zo/dynastes_tityus.png
+img/zo/enema_pan.png
 img/zo/erefasu_zoukabuto.png
+img/zo/eublepharis_macularius.png
+img/zo/gekko_japonicus.png
+img/zo/golofa_claviger.png
+img/zo/golofa_porteri.png
+img/zo/hexarthrius_parryi.png
+img/zo/homoderus_gladiator.png
 img/zo/imomushi.png
 img/zo/kabutomushi.png
 img/zo/kaeru.png
 img/zo/katatsumuri.png
 img/zo/kotori.png
+img/zo/lamprima_adolphinae.png
+img/zo/lamprima_aurata.png
+img/zo/leptinotarsa_decemlineata.png
+img/zo/lucanus_elaphus.png
+img/zo/megasoma_gyas.png
+img/zo/megasoma_mars.png
+img/zo/mesotopus_regius.png
+img/zo/nicrophorus_japonicus.png
+img/zo/odontolabis_mouhotii.png
+img/zo/oophaga_pumilio.png
+img/zo/oryctes_nasicornis.png
+img/zo/pelophylax_nigromaculatus.png
+img/zo/phileurus_truncatus.png
+img/zo/platycerus_acuticollis.png
+img/zo/plestiodon_japonicus.png
+img/zo/popillia_japonica.png
+img/zo/prosopocoilus_hasterti.png
+img/zo/prosopocoilus_savagei.png
+img/zo/prosopocoilus_zebra.png
+img/zo/rhaetulus_crenatus.png
 img/zo/sakana.png
+img/zo/salamandra_salamandra.png
+img/zo/sphaenognathus_feisthamelii.png
+img/zo/strategus_aloeus.png
+img/zo/takydromus_tachydromoides.png
 img/zo/tentoumushi.png
+img/zo/trachelophorus_giraffa.png
+img/zo/xylotrupes_gideon.png
 img/zo/zou.png
 
 NETWORK:
