@@ -18,6 +18,8 @@ function put(s) { document.getElementById('out').textContent += s + '\n'; }
 document.getElementById('f').onload = function () {
   var w = this.contentWindow, d = w.document, errs = [], played = 0, expected = 0;
   w.onerror = function (m) { errs.push(String(m)); };
+  /* 撮影の ときは 出はじめの 動き（ふわっと 出る）を 止める＝出きった 姿を 撮る */
+  if (shot) { var noAnim = d.createElement('style'); noAnim.textContent = '*{-webkit-animation:none !important; animation:none !important;}'; d.head.appendChild(noAnim); }
   function el(id) { return d.getElementById(id); }
   function meas(tag) {
     var de = d.documentElement, h = Math.max(de.scrollHeight, d.body.scrollHeight), wd = Math.max(de.scrollWidth, d.body.scrollWidth);
@@ -97,6 +99,11 @@ document.getElementById('f').onload = function () {
     if (!/timer=1/.test(location.hash)) { w.WH.ui.setTimer(false); }
     w.WH.ui.state().perRound = 5;
     if (meas('home')) { stop(); }
+    /* v10＝はじめの がめんは あそびかたで タイルの かずが かわる（ひとりで 11・せんせいと 12）＝両方を 測る */
+    var mode0 = w.WH.ui.state().mode;
+    el('mode-hitori').click(); if (meas('home_hitori')) { stop(); }
+    el('mode-sensei').click(); if (meas('home_sensei')) { stop(); }
+    el(mode0 === 'hitori' ? 'mode-hitori' : 'mode-sensei').click();
     /* 解き方ごと（いちばん上・ふたつ きく も・2つの あそびかた）＝もんだい・ヒント・こたえ の すがたを 測る。#shot=sch_<型>_<解き方>[_p][_s][_h|_a] で 撮影 */
     var forceRound = function (gid, sch, wantPair, senseiMode) {
       var q = null, t, tag = 'sch_' + gid + '_' + sch + (wantPair ? '_p' : '') + (senseiMode ? '_s' : ''), r;

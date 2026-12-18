@@ -12,218 +12,220 @@
 <title>わけを はなそう</title>
 <!-- format-ok 年長の子が触るアプリ画面（デザインが主目的の成果物＝表示整形の規程は適用外。子の文字は全てひらがな） -->
 <style>
-  :root{
-    color-scheme: light dark;
-    --ground:#f3f1e8; --card:#ffffff; --ink:#1b1b1b; --ink-soft:#55606b; --line:#d6d8dc;
-    --ao:#1f77d0; --daidai:#f0932b; --murasaki:#b45fd1; --mizu:#4fc3f7; --ki:#f6d32d; --midori:#3cb371; --aka:#e64a4a;
-    --ao-bg:#eaf3fa; --daidai-bg:#fdf3e2; --daidai-ink:#8a5a00; --nashi:#9aa5ae; --on-accent:#ffffff; --locked:#f1f1ef; --sensei:#fff7d6;
-  }
+/*KIDUI_CSS*/
+</style>
+<style>
+  /* ===== わけを はなそう の 画面（v10＝見た目の 作りかえ。共通の 見た目は 上の KIDUI、ここは 並べ方と この アプリの 色）=====
+     紙の 色＝うすい だいだい（クリーム）。ちえの もり＝きみどり・くるくる ずけい＝あお と 見分ける。
+     型ごとの 色は タイルの 色（絵＋なまえ で 見分ける＝色だけに たよらない） */
+  :root{ color-scheme: light dark; --ground:#fff0dc; --ground2:#ffdfb8; --wake:#b4561a; --shiro:#ffffff; --kami:#fffdf7; --clear:rgba(255,255,255,0);
+    --murasaki-bg:#f3eafd; --sensei:#fff7d6; --ink:#2a2420; --ink-soft:#6f665d; --line:#ecd9bf; --line-d:#dcc19c; --card:#fffdf7; --paper:#ffffff;
+    --ao:#2e86de; --ao-d:#1f64ad; --ao-bg:#e4f1ff; --ao-ink:#1f64ad; --daidai:#ff9f1a; --daidai-d:#d47a00; --daidai-bg:#fff0d2; --daidai-ink:#8a4f00; --on-daidai:#4a2a00;
+    --murasaki:#9b6ce3; --murasaki-d:#7449b8; --nashi:#8f9aa5; --nashi-d:#6b7681; --ki:#ffd33d; --ki-d:#d9a800; --on-ki:#4a3a00; --on-accent:#ffffff; --locked:#f5ead8;
+    --g-himo:#a0652e; --g-kurabe:#e07b1f; --g-shiso:#8e5bd1; --g-kazoe:#1f9d8f; --g-wakeru:#2f9e62; --g-kazuhanashi:#2e86de;
+    --g-nakama:#d4577f; --g-onajie:#5f7fe0; --g-katachi:#c08a12; --g-ana:#3f8597; --g-hanashi:#d9682a; --g-mix:#ee5a52; }
+  /* 暗い 画面の 設定（新しい 端末で 開いた とき）＝紙と 字だけ 切りかえる（値は KIDUI と 同じ）。ボタンと 絵の 色は 明るい 画面と 同じ。
+     息子の iPad（iOS 10）には 暗い 画面が 無い＝ふだん 見るのは 明るい 色 */
   @media (prefers-color-scheme: dark){
-    :root{ --ground:#171a1f; --card:#1c232b; --ink:#e8edf2; --ink-soft:#a7b4c0; --line:#38434e; --ao-bg:#12354a; --daidai-bg:#3d3010; --daidai-ink:#f2b544; --nashi:#5b6672; --locked:#232830; --sensei:#3a3420;
-      --ao:#1f77d0; --daidai:#f0932b; --murasaki:#b45fd1; --mizu:#4fc3f7; --ki:#f6d32d; --midori:#3cb371; --aka:#e64a4a; --on-accent:#ffffff; }
+    :root{
+      --ink:#eef1ec; --ink-soft:#b3bdb4; --line:#3b4640; --line-d:#2c352f; --card:#232b27; --paper:#2d3731;
+      --ground:#1d1812; --ground2:#272017; --ao-bg:#15344f; --ao-ink:#8cc4ff; --daidai-bg:#3f2f10; --daidai-ink:#ffc266;
+      --locked:#1e2521; --wake:#ffb27a; --shiro:#ffffff; --kami:#fffdf7; --clear:rgba(255,255,255,0); --murasaki-bg:#33264a; --sensei:#3a3420;
+      --ao:#2e86de; --ao-d:#1f64ad; --daidai:#ff9f1a; --daidai-d:#d47a00; --on-daidai:#4a2a00;
+      --murasaki:#9b6ce3; --murasaki-d:#7449b8; --nashi:#8f9aa5; --nashi-d:#6b7681; --ki:#ffd33d; --ki-d:#d9a800; --on-ki:#4a3a00; --on-accent:#ffffff;
+      --g-himo:#a0652e; --g-kurabe:#e07b1f; --g-shiso:#8e5bd1; --g-kazoe:#1f9d8f; --g-wakeru:#2f9e62; --g-kazuhanashi:#2e86de;
+      --g-nakama:#d4577f; --g-onajie:#5f7fe0; --g-katachi:#c08a12; --g-ana:#3f8597; --g-hanashi:#d9682a; --g-mix:#ee5a52;
+    }
   }
-  *{box-sizing:border-box;}
   html{font-size:24px;}
-  html,body{margin:0; padding:0;}
-  body{ background:var(--ground); color:var(--ink); font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:0.92rem; line-height:1.6;
-    -webkit-text-size-adjust:100%; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:rgba(0,0,0,0); }
+  body{color:var(--ink); background-color:var(--ground);}
   .screen{padding:10px 14px 30px; max-width:900px; margin:0 auto;}
-  h1{font-size:1.25rem; margin:4px 0 2px;}
-  h2{font-size:1rem; margin:8px 0;}
-  p{margin:6px 0;}
-  button{ font-family:inherit; font-size:0.92rem; -webkit-appearance:none; appearance:none; border:0; border-radius:12px; padding:12px 20px; color:var(--on-accent); background:var(--ao); cursor:pointer; min-height:58px; }
-  button.sub{background:var(--nashi);}
-  button.small{font-size:0.67rem; min-height:0; padding:8px 14px;}
-  .head{overflow:hidden; padding-bottom:4px;}
-  .head h1{float:left;}
-  .head .right{float:right; margin-top:6px;}
-  .note{color:var(--ink-soft); font-size:0.67rem;}
 
-  /* はじめの がめん */
-  .modes{overflow:hidden; margin:6px 0 2px;}
-  .mbtn{float:left; width:48%; margin:1%; min-height:0; padding:6px 10px; background:var(--card); color:var(--ink); border:3px solid var(--line); font-size:0.83rem; text-align:left; line-height:1.25;}
-  .mbtn b{display:block; font-size:0.92rem;}
-  .mbtn span{display:block; font-size:0.54rem; color:var(--ink-soft);}
-  .mbtn.now{border-color:var(--daidai); background:var(--daidai-bg);}
-  .tree-row{overflow:hidden; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:8px; margin:4px 0;}
-  .tree-row canvas{float:left; width:96px; height:96px; margin-right:12px;}
-  .tree-row .tree-text{overflow:hidden;}
-  .tree-row .tree-text p{margin:2px 0;}
+  /* ---- はじめの がめん＝ひだり：なまえ・あそびかた・そだてている むし・ずかん／みぎ：あそびの タイル ---- */
+  .logo{overflow:hidden; margin:0 0 4px;}
+  .logo h1{float:left; margin:0; font-size:1.42rem; color:var(--wake); letter-spacing:0.04em; text-shadow:0 3px 0 var(--paper);}
+  .logo .note{float:left; margin:14px 0 0 10px;}
+  /* あそびかた＝2つの 大きな きりかえ（えらんでいる ほう＝だいだい＋✓＋太い わく。色だけで 分けない） */
+  .modes{overflow:hidden; margin:4px 0;}
+  .mbtn{float:left; width:48%; margin:0 1%; min-height:0; height:104px; padding:8px 4px 12px; text-align:center; line-height:1.2;
+    background:var(--card); color:var(--ink); border:4px solid var(--line-d); border-radius:var(--ku-r);
+    -webkit-box-shadow:0 5px 0 var(--line-d); box-shadow:0 5px 0 var(--line-d);}
+  .mbtn .mi{display:block; width:50px; height:50px; margin:0 auto 2px; color:var(--ink-soft);}
+  .mbtn .mi svg{display:block; width:100%; height:100%;}
+  .mbtn b{display:block; font-size:0.79rem; white-space:nowrap;}
+  .mbtn.now{background:var(--daidai); color:var(--on-daidai); border-color:var(--daidai-d); -webkit-box-shadow:0 5px 0 var(--daidai-d); box-shadow:0 5px 0 var(--daidai-d);}
+  .mbtn.now .mi{color:var(--on-daidai);}
+  .mbtn.now b:before{content:"\2713\00a0";}
+  .tree-row{overflow:hidden; padding:10px 10px 8px; margin:10px 0 6px;}
+  .tree-pic{float:left; width:112px; height:112px; border-radius:50%; background:var(--shiro); border:4px solid var(--ki-d); overflow:hidden;}
+  .tree-pic canvas{display:block; width:92px; height:92px; margin:6px auto 0;}
+  .tree-row .tree-text{overflow:hidden; padding-left:10px; text-align:left;}
+  .tree-row .tree-text p{margin:2px 0; line-height:1.35;}
+  #home-rank{display:inline-block; background:var(--ki); color:var(--on-ki); border-radius:14px; padding:2px 12px; font-size:0.67rem; margin-top:4px;}
+  #home-stage{font-size:0.79rem;}
+  #home-creature{font-size:0.63rem;}
+  #home-meter{clear:both; margin:8px 2px 2px;}
+  #home-fruits{font-size:0.63rem; text-align:center; margin:4px 0 0;}
+  .home-foot{overflow:hidden; margin-top:10px;}
+  #zukan-btn{display:block; width:100%; min-height:84px; font-size:1.08rem; background:var(--daidai); color:var(--on-daidai); border-radius:var(--ku-r);}
+  #grown-btn{margin-top:12px; background:var(--clear); color:var(--ink-soft); font-weight:normal; font-size:0.54rem; min-height:40px; padding:6px 10px; -webkit-box-shadow:none; box-shadow:none; border:2px solid var(--line-d);}
   .glist{overflow:hidden;}
-  .gbtn{float:left; width:48%; margin:1%; padding:7px 12px; text-align:left; min-height:0; font-size:0.83rem; line-height:1.3; background:var(--midori);}
-  .gbtn b{display:block; font-size:0.92rem;}
-  .gbtn span{display:block; font-size:0.54rem; opacity:0.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .gbtn .rec{opacity:0.8;}
-  .g-himo{background:#8a5a2b;} .g-kurabe{background:#d9822b;} .g-shiso{background:#8e5bd1;} .g-kazoe{background:#2a9d8f;} .g-wakeru{background:#2e8b57;}
-  .g-kazuhanashi{background:#1f77d0;} .g-nakama{background:#c2567a;} .g-onajie{background:#5a7bd0;} .g-katachi{background:#b8860b;} .g-ana{background:#4b7f8a;} .g-hanashi{background:#d2691e;} .g-mix{background:#e64a4a;}
-  .home-foot{overflow:hidden; margin-top:6px;}
-  .home-foot button{float:left; margin-right:10px;}
-  .home-foot #grown-btn{float:right;}
+  .gbtn{float:left; width:48%; margin:1%; padding:10px 4px 14px; text-align:center; min-height:0; line-height:1.25; border-radius:var(--ku-r);}
+  .gbtn .gi{display:block; width:72px; height:72px; margin:0 auto 6px;}
+  .gbtn .gi svg{display:block; width:100%; height:100%;}
+  .gbtn b{display:block; font-size:0.75rem; white-space:nowrap; letter-spacing:0;}
+  .gbtn b.long{font-size:0.67rem;}
+  /* レベルの しるし＝3つの 玉（ぬった 数＝いまの レベル） */
+  .gbtn .lv{display:block; height:16px; margin-top:6px; line-height:0;}
+  .gbtn .lv i{display:inline-block; width:12px; height:12px; margin:2px 3px; border-radius:50%; border:2px solid var(--shiro); background:var(--clear);}
+  .gbtn .lv i.on{background:var(--shiro);}
+  .g-himo{background:var(--g-himo);} .g-kurabe{background:var(--g-kurabe);} .g-shiso{background:var(--g-shiso);} .g-kazoe{background:var(--g-kazoe);}
+  .g-wakeru{background:var(--g-wakeru);} .g-kazuhanashi{background:var(--g-kazuhanashi);} .g-nakama{background:var(--g-nakama);} .g-onajie{background:var(--g-onajie);}
+  .g-katachi{background:var(--g-katachi);} .g-ana{background:var(--g-ana);} .g-hanashi{background:var(--g-hanashi);} .g-mix{background:var(--g-mix);}
 
-  /* やくそく（せんせいと の はじめ） */
-  .ready{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px 18px; text-align:center;}
-  .ready ol{text-align:left; display:inline-block; margin:6px auto; padding-left:1.4em; font-size:1rem; line-height:1.7;}
-  .ready ol b{color:var(--ao);}
-  #ready-go{background:var(--daidai); font-size:1.08rem; padding:12px 40px;}
+  /* ---- やくそく（せんせいと の はじめ）＝3つの やくそくを 絵で ---- */
+  .rhead{overflow:hidden; min-height:52px;}
+  .rhead #ready-back{float:left;}
+  .ready{max-width:860px; margin:4px auto 0; padding:14px 18px 18px; text-align:center;}
+  .ready h2{font-size:1.25rem; color:var(--wake); margin:2px 0;}
+  .promise{overflow:hidden; list-style:none; margin:10px 0 6px; padding:0;}
+  .promise li{float:left; width:31.3%; margin:0 1%; padding:12px 6px 10px; background:var(--paper); border:3px solid var(--line); border-radius:var(--ku-r-s); font-size:0.83rem; line-height:1.45; word-break:keep-all;}
+  .promise .pn{display:inline-block; width:34px; height:34px; line-height:34px; border-radius:50%; background:var(--ki); color:var(--on-ki); font-size:0.75rem; margin-bottom:4px;}
+  .promise .pi{display:block; width:84px; height:84px; margin:0 auto 6px; border-radius:50%; background:var(--daidai); color:var(--shiro); padding:14px;}
+  .promise .pi svg{display:block; width:100%; height:100%;}
+  .promise b{color:var(--ao-ink);}
+  #ready-go{margin-top:8px;}
 
-  /* あそぶ */
-  .qbar{overflow:hidden; font-size:0.75rem; color:var(--ink-soft);}
-  .qbar #play-back{float:left; margin-right:10px;}
+  /* ---- あそぶ＝うえ：やめる・すすみぐあい・のこり時間・よむ／ひだり：もんだい と ことば／みぎ：えらぶ と つぎへ ---- */
+  .qbar #play-back{float:left; margin-right:8px;}
   .qbar #say-btn{float:right;}
-  .qbar span{display:inline-block; margin:10px 10px 0 0;}
-  .qbar .badge{background:var(--daidai-bg); color:var(--daidai-ink); border-radius:10px; padding:0 10px; font-weight:bold;}
-  /* せんせいの おび＝おとなが よむ もんだい文（よんだら かくれる） */
-  .sensei{background:var(--sensei); border:2px solid var(--daidai); border-radius:12px; padding:6px 10px; margin:4px 0; overflow:hidden;}
-  .sensei .stitle{font-size:0.54rem; color:var(--daidai-ink); font-weight:bold;}
-  .sensei .stext{font-size:0.75rem; line-height:1.45; margin:2px 0 4px; word-break:keep-all;}
-  .sensei .snote{font-size:0.54rem; color:var(--ink-soft); display:inline-block; margin-right:8px;}
-  .sensei button{min-height:0; padding:6px 12px; font-size:0.67rem; margin-right:6px;}
-  #sensei-read{background:var(--daidai);}
-  .qbox{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:8px; margin:6px 0; text-align:center;}
-  .qtext{font-size:0.92rem; font-weight:bold; margin:2px 0 6px; word-break:keep-all; line-height:1.4;}
+  .qbar #play-genre{font-size:0.58rem; margin-top:15px;}
+  .qbar #play-no{display:none;}
+  .qbar .badge{background:var(--daidai-bg); color:var(--daidai-ink); border-radius:10px; padding:0 10px; font-size:0.54rem; margin-top:14px;}
+  .qbar{min-height:50px;}
+  .qbar button.small{min-height:44px; padding:6px 14px 10px;}
+  .qbar .tbar{float:right; width:230px; margin:10px 12px 0 0;}
+  #scr-play .qtext{font-size:0.92rem; line-height:1.4; margin:0 0 6px;}
+  #scr-play .msg{font-size:0.79rem; line-height:1.4; padding:4px 10px;}
+  /* せんせいの おび＝おとなが よむ もんだい文（よんだら かくれる）。おとなの ための 帯＝平らな 紙。よんだ あとは 1ぎょうに おさめる */
+  .sensei{background:var(--sensei); border:3px dashed var(--daidai); border-radius:14px; padding:4px 12px 6px; margin:4px 0; overflow:hidden;}
+  .sensei .stitle{float:left; font-size:0.54rem; color:var(--daidai-ink); font-weight:bold; margin:12px 12px 0 0;}
+  .sensei .stext{clear:both; font-size:0.75rem; line-height:1.45; margin:2px 0 4px; word-break:keep-all;}
+  .sensei .snote{font-size:0.54rem; color:var(--ink-soft); display:inline-block; margin:12px 8px 0 0; font-weight:normal; vertical-align:top;}
+  .sensei button{min-height:46px; padding:6px 16px 10px; font-size:0.71rem; margin-right:6px;}
   .qstem canvas{display:block; margin:0 auto; max-width:100%;}
   .stem-html{text-align:center; overflow:hidden;}
-  .stem-html img.bigimg{width:170px; height:170px; margin:4px 10px; border:3px solid var(--line); border-radius:14px; background:#fff;}
-  .stem-html img.midimg{width:130px; height:130px; margin:4px 6px; border:3px solid var(--line); border-radius:14px; background:#fff;}
+  .stem-html img.bigimg{width:170px; height:170px; margin:4px 10px; border:4px solid var(--line-d); border-radius:18px; background:var(--shiro);}
+  .stem-html img.midimg{width:130px; height:130px; margin:4px 6px; border:4px solid var(--line-d); border-radius:18px; background:var(--shiro);}
   .stem-html .bigq{font-size:1.08rem; font-weight:bold; padding:30px 10px; line-height:1.6; word-break:keep-all;}
-  .choices{display:-webkit-flex; display:flex; -webkit-flex-wrap:wrap; flex-wrap:wrap; -webkit-justify-content:center; justify-content:center; margin-top:6px;}
-  .choice{width:46%; max-width:190px; margin:1.5%; background:var(--card); border:4px solid var(--line); border-radius:16px; padding:6px; text-align:center; cursor:pointer;}
-  .choice canvas{display:block; margin:0 auto; max-width:100%;}
-  .choice .mark{font-size:0.75rem; min-height:1.3em; font-weight:bold;}
-  .choice.picked{border-color:var(--murasaki); background:#f5eafb;}
-  .choice.right{border-color:var(--ao); background:var(--ao-bg);}
-  .choice.right .mark{color:var(--ao);}
-  .choice.wrong{border-color:var(--daidai); background:var(--daidai-bg);}
-  .choice.wrong .mark{color:var(--daidai-ink);}
-  .choice-num .cnum{font-size:2rem; font-weight:bold; padding:14px 0 0; line-height:1.2;}
+  .choice.picked{border-color:var(--murasaki); background:var(--murasaki-bg); -webkit-box-shadow:0 6px 0 var(--murasaki-d); box-shadow:0 6px 0 var(--murasaki-d);}
+  .choice.picked .mark{color:var(--murasaki-d);}
+  /* えらんだ あとに しらべた カード＝せいかい（あお＋✓）／ちがう（だいだい＋！）が えらんだ しるしより 上 */
+  .choice.picked.right{border-color:var(--ao); background:var(--ao-bg); -webkit-box-shadow:0 6px 0 var(--ao-d); box-shadow:0 6px 0 var(--ao-d);}
+  .choice.picked.right .mark{color:var(--ao-ink);}
+  .choice.picked.wrong{border-color:var(--daidai); background:var(--daidai-bg); -webkit-box-shadow:0 6px 0 var(--daidai-d); box-shadow:0 6px 0 var(--daidai-d);}
+  .choice.picked.wrong .mark{color:var(--daidai-ink);}
+  .choice-num .cnum{font-size:2.2rem; font-weight:bold; padding:10px 0 0; line-height:1.2;}
   .choice-shape{width:30%; max-width:150px;}
-  .choice-img{width:40%; max-width:210px; padding:4px;}
-  .choice img.cimg{display:block; width:100%; max-width:160px; height:auto; margin:0 auto;}
+  .choice-img{width:40%; max-width:210px; padding:6px 6px 2px;}
+  .choice img.cimg{display:block; width:100%; max-width:160px; height:auto; margin:0 auto; border-radius:12px;}
   .choices.six .choice-img{width:30%; max-width:150px;}
   .choices.six .choice img.cimg{max-width:110px;}
   /* たくさんを 2つに わける（8まい）＝4まい×2れつ */
-  .choices.eight .choice-img{width:22%; max-width:118px; padding:2px;}
+  .choices.eight .choice-img{width:22%; max-width:118px; padding:3px 3px 0;}
   .choices.eight .choice img.cimg{max-width:96px;}
   .choices.full.eight .choice-img{width:22%; max-width:130px;}
   .choices.full.eight .choice img.cimg{max-width:104px;}
-  .choice-wide{width:96%; max-width:420px; margin:0.6% 1%; padding:2px 6px; border-width:3px;}
+  .choice-wide{width:96%; max-width:420px; margin:0.6% 1%; padding:2px 6px; border-width:4px; -webkit-box-shadow:0 4px 0 var(--line-d); box-shadow:0 4px 0 var(--line-d);}
+  .choice-wide.right{-webkit-box-shadow:0 4px 0 var(--ao-d); box-shadow:0 4px 0 var(--ao-d);}
+  .choice-wide.wrong{-webkit-box-shadow:0 4px 0 var(--daidai-d); box-shadow:0 4px 0 var(--daidai-d);}
+  .choice-wide.picked{-webkit-box-shadow:0 4px 0 var(--murasaki-d); box-shadow:0 4px 0 var(--murasaki-d);}
   .choice-wide .mark{display:inline-block; min-height:0; margin-left:6px; font-size:0.6rem; line-height:1.1;}
   .choice-wide .mark:empty{display:none;}
-  .choice-cv{width:46%; max-width:170px; padding:4px;}
+  .choice-cv{width:46%; max-width:170px; padding:4px 4px 2px;}
   .choices.five .choice-cv{width:30%; max-width:140px;}
   .choices.full .choice-cv{width:17%; max-width:130px;}
   .choices.full .choice-img{width:22%; max-width:170px;}
   .open{text-align:center; margin:6px 0;}
-  #open-done{background:var(--daidai);}
   /* どうして？＝下から 出る 板（おとなが おす）。した の 文と ぼう に かさなる（その あいだは 見なくてよい） */
-  .why{position:fixed; left:0; right:0; bottom:0; z-index:50; background:var(--card); border-top:4px solid var(--murasaki); padding:6px 12px 8px; text-align:center; box-shadow:0 -4px 14px rgba(0,0,0,0.12);}
-  .why .why-ask{font-size:1.08rem; font-weight:bold; color:var(--murasaki); margin:2px 0 6px;}
-  .why .wsmall{font-size:0.54rem; color:var(--ink-soft);}
-  .why button{min-height:0; padding:9px 14px; font-size:0.75rem; margin:3px;}
-  #why-ok{background:var(--ao);} #why-help{background:var(--daidai);} #why-no{background:var(--nashi);} #why-said-ok{background:var(--ao);} #why-undo{font-size:0.6rem;}
-  .frame{background:var(--daidai-bg); border-radius:12px; padding:6px 10px; margin:4px 0; font-size:0.83rem; font-weight:bold; line-height:1.5; word-break:keep-all;}
-  /* 制限時間＝へっていく ぼう */
-  .tbar{position:relative; height:22px; margin:6px auto 0; max-width:640px; background:var(--line); border-radius:11px; overflow:hidden;}
-  .tbar-fill{position:absolute; left:0; top:0; bottom:0; width:100%; background:#3cb371; -webkit-transition:width 0.25s linear; transition:width 0.25s linear;}
-  .tbar.mid .tbar-fill{background:#f5a623;}
-  .tbar.low .tbar-fill{background:#e8503a;}
-  .tbar-txt{position:relative; display:block; text-align:center; font-size:0.67rem; font-weight:bold; line-height:22px; color:#222;}
-  .tbar.low .tbar-txt{color:#fff;}
-  .msg{text-align:center; font-size:0.79rem; min-height:1.6em; margin:4px 0; line-height:1.4;}
-  .msg.good{color:var(--ao); font-weight:bold;}
-  .msg.warn{color:var(--daidai-ink); font-weight:bold;}
-  .playfoot{text-align:center;}
-  #next-btn{font-size:1.08rem; padding:12px 40px;}
+  .why{position:fixed; left:0; right:0; bottom:0; z-index:50; background:var(--card); border-top:5px solid var(--murasaki); padding:6px 12px 10px; text-align:center;
+    -webkit-box-shadow:0 -5px 0 var(--murasaki-bg); box-shadow:0 -5px 0 var(--murasaki-bg);}
+  .why .why-ask{font-size:1.17rem; font-weight:bold; color:var(--murasaki-d); margin:2px 0 6px;}
+  .why .wsmall{font-size:0.54rem; color:var(--ink-soft); font-weight:normal;}
+  .why button{min-height:56px; padding:8px 18px 12px; font-size:0.79rem; margin:3px;}
+  #why-help{background:var(--daidai); color:var(--on-daidai);} #why-undo{font-size:0.6rem; min-height:48px;}
+  .frame{background:var(--daidai-bg); border:3px solid var(--daidai); border-radius:14px; padding:6px 10px; margin:4px auto; max-width:760px; font-size:0.83rem; font-weight:bold; line-height:1.5; word-break:keep-all;}
+  .tbar.low .tbar-txt{color:var(--shiro);}
 
-  /* けっか */
-  .res{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:8px 12px; text-align:center;}
-  .res canvas{width:120px; height:120px;}
-  .res p{margin:3px 0;}
-  .res.born canvas{width:200px; height:200px; -webkit-animation:born 0.9s ease-out 2; animation:born 0.9s ease-out 2;}
-  .res.born #res-events{font-size:1.08rem; font-weight:bold; color:var(--ao);}
+  /* ---- けっか＝ひだり：むし／みぎ：ほし・みのり・ボタン ---- */
+  .res-pic{width:230px; height:230px; margin:6px auto; border-radius:50%; background:var(--shiro); border:5px solid var(--ki-d); overflow:hidden;}
+  .res-pic canvas{display:block; margin:35px auto 0;}
+  .res.born .res-pic canvas{margin-top:10px; -webkit-animation:born 0.9s ease-out 2; animation:born 0.9s ease-out 2;}
+  .res.born #res-events{font-size:1rem; color:var(--ao-d);}
   @-webkit-keyframes born{0%{-webkit-transform:scale(0.6) rotate(-8deg);}50%{-webkit-transform:scale(1.12) rotate(6deg);}100%{-webkit-transform:scale(1) rotate(0);}}
   @keyframes born{0%{transform:scale(0.6) rotate(-8deg);}50%{transform:scale(1.12) rotate(6deg);}100%{transform:scale(1) rotate(0);}}
-  .stars{font-size:1.2rem; letter-spacing:4px; color:var(--daidai); line-height:1.3;}
-  .res button{margin:6px 6px;}
-  .bridge{font-size:0.67rem; color:var(--ink-soft); background:var(--daidai-bg); border-radius:10px; padding:4px 10px; display:inline-block; max-width:620px; line-height:1.4;}
+  #res-title{font-size:1.42rem; color:var(--wake); margin:4px 0;}
+  #res-score{font-size:0.67rem; color:var(--ink-soft); font-weight:normal; margin:2px 0;}
+  #res-fruits{font-size:0.92rem; margin:6px 0 2px;}
+  #res-events{font-size:0.83rem; line-height:1.4; margin:6px 0; word-break:keep-all;}
+  #res-meter{max-width:380px; margin:4px auto 8px;}
+  .bridge{font-size:0.58rem; color:var(--daidai-ink); background:var(--daidai-bg); border-radius:10px; padding:4px 10px; display:inline-block; max-width:520px; line-height:1.4; font-weight:normal;}
 
-  /* ずかん */
-  .zlist{overflow:hidden;}
-  /* v9＝なかまの きりかえ（5つ）。いまの なかま＝色だけで なく 太い わくと 下線 */
-  .head .zpage{float:left; margin:14px 0 0 16px; font-size:0.75rem; font-weight:bold;}
-  .ztabs{overflow:hidden; margin:2px 0 4px;}
-  button.ztab{float:left; width:19.2%; margin:0 0.4%; min-height:44px; padding:4px 2px; font-size:0.58rem; line-height:1.2; background:var(--card); color:var(--ink); border:2px solid var(--line); border-radius:12px; font-weight:normal;}
-  button.ztab.now{border:4px solid var(--ao); background:var(--ao-bg); font-weight:bold; text-decoration:underline;}
-  .zcard{float:left; width:22%; margin:1.5%; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:8px; text-align:center; font-size:0.67rem;}
+  /* ---- ずかん ---- */
+  #scr-zukan .head #zukan-back{float:left;}
+  #scr-zukan .head h1{margin-left:12px;}
+  .head .zpage{float:left; font-size:0.71rem; margin:10px 0 0 14px; background:var(--ki); color:var(--on-ki); border-radius:14px; padding:2px 14px;}
+  .head .znote{float:right; margin:14px 4px 0 0;}
+  /* なかまの ボタン 5つ（ずかん 108ひき）。えらんでいる なかま＝色＋ふとい わく＋したの せん（色だけで 分けない） */
+  .ztabs{overflow:hidden; margin:2px 0 6px;}
+  button.ztab{float:left; width:19%; margin:0 0.5%; height:50px; min-height:0; padding:0 2px 4px; font-size:0.58rem; line-height:1.2; background:var(--nashi); border:4px solid var(--clear); border-radius:14px; overflow:hidden; white-space:nowrap;}
+  button.ztab.now{background:var(--ao); border-color:var(--ink); text-decoration:underline;}
+  .zcard{width:22%; margin:1.5%; padding:8px; font-size:0.67rem;}
   .zcard canvas{width:100%; height:auto;}
-  .zcard.none{color:var(--nashi); background:var(--locked);}
-  .zcard.none canvas{opacity:0.25;}
-  /* ずかんの おおきな え＋かいせつ（しげ指示 12/9「押したら説明が出るように」・きいて まる v21 と 同じ 形）＝1がめんに おさまる（左に え・右に なまえと 3ぎょう） */
-  button.zcard{min-height:0; color:var(--ink); font-weight:normal; line-height:inherit;}
-  .zbig{position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.45); z-index:40;}
-  .zbig-in{position:absolute; left:4%; right:4%; top:5%; bottom:5%; background:var(--card); border:3px solid var(--line); border-radius:20px; padding:16px; overflow:hidden;}
   .zbig-pic{float:left; width:47%; height:100%; text-align:center;}
   .zbig-pic canvas{display:block; margin:10px auto 0; -webkit-animation:zbpop 0.25s ease-out 1; animation:zbpop 0.25s ease-out 1;}
   @-webkit-keyframes zbpop{0%{-webkit-transform:scale(0.55);}100%{-webkit-transform:scale(1);}}
   @keyframes zbpop{0%{transform:scale(0.55);}100%{transform:scale(1);}}
   .zbig-txt{float:right; width:50%; height:100%; position:relative;}
-  .zb-name{font-size:1rem; font-weight:bold; line-height:1.3; margin:6px 0 14px; padding:2px 0 2px 12px; border-left:8px solid var(--mizu); color:var(--ink); word-break:break-all;}
-  .zb-text{font-size:0.92rem; line-height:1.65; color:var(--ink);}
-  .zb-text p{margin:0 0 12px; padding-left:1em; text-indent:-1em;}
-  #zb-close{position:absolute; right:0; bottom:0; padding:10px 36px;}
+  #zb-close{position:absolute; right:0; bottom:0; padding:12px 40px 16px;}
 
-  /* おとなのひと */
-  .grown{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:10px 14px; font-size:0.58rem; line-height:1.4;}
-  .grown table{border-collapse:collapse; width:100%; margin:6px 0;}
-  .grown th,.grown td{border:1px solid var(--line); padding:2px 6px; text-align:left;}
-  .grown input,.grown select{font-size:0.67rem; padding:4px; border:1px solid var(--line); border-radius:8px; width:100%; color:var(--ink); background:var(--card);}
-  .grown label{display:block; margin-top:4px;}
-  .grown h3{margin:4px 0; font-size:0.67rem;}
-  .grown ul{margin:4px 0; padding-left:1.2em;}
-  .grown p{margin:4px 0;}
-  #reset-2{background:var(--murasaki);}
-
-  /* 押した 手ごたえ（K26）＝さわった しゅんかんに 少し ちぢみ、はなすと 行きすぎて もどる */
-  button,.choice{ -webkit-transition:-webkit-transform 0.22s cubic-bezier(0.34,1.56,0.64,1); transition:transform 0.22s cubic-bezier(0.34,1.56,0.64,1); }
-  .press{ -webkit-transform:scale(0.92); transform:scale(0.92); -webkit-transition-duration:0.05s; transition-duration:0.05s; }
-
-  /* エラーの 帯（K30） */
-  .err-band{position:fixed; left:0; right:0; bottom:0; z-index:9999; background:var(--daidai-bg); color:var(--ink); border-top:4px solid var(--daidai); padding:8px 14px; text-align:left;}
-  .err-band .err-1{font-size:0.83rem; font-weight:bold;}
-  .err-band .err-2{font-size:0.5rem; color:var(--ink-soft); word-break:break-all; line-height:1.3;}
-
-  /* iPad よこおき＝1がめんに おさめる（たて 640px 以内）。ひだり＝もんだい／みぎ＝えらぶ */
+  /* ---- iPad よこおき＝1がめんに おさめる（たて 640px 以内）---- */
   @media (min-width:900px) and (orientation:landscape){
-    .screen{max-width:1024px; padding:6px 14px 6px; overflow:hidden;}
+    .screen{max-width:1024px; padding:8px 14px 6px; overflow:hidden;}
+    #scr-home .home-l{float:left; width:33%;}
+    #scr-home .glist{float:right; width:65.5%;}
+    .gbtn{width:23.4%; margin:0.8%; height:194px; padding:20px 2px 0;}
+    .gbtn.wide{width:48.4%;}
     #scr-play .sensei{clear:both; margin:2px 0;}
-    #scr-play .qbox{float:left; width:50%; margin:4px 0 0; padding:6px;}
+    #scr-play .qbox{float:left; width:50%; margin:6px 0 0; padding:8px;}
     #scr-play .choices{float:right; width:48%; margin-top:0;}
     #scr-play .choices.full{float:none; clear:both; width:100%; margin-top:4px;}
     #scr-play .open{float:right; width:48%;}
-    #scr-play .msg{float:left; clear:left; width:50%; margin:4px 0 2px;}
-    #scr-play .playfoot{float:left; clear:left; width:50%;}
-    #scr-play .tbar{float:left; clear:left; width:50%; margin-top:4px;}
-    .gbtn{width:31.3%; margin:0.6%; padding:4px 10px; line-height:1.2;}
-    .gbtn span{font-size:0.5rem;}
-    .choice{margin:1% 1.5%; max-width:200px;}
+    #scr-play .msg{float:left; clear:left; width:50%; margin:8px 0 0;}
+    #scr-play .playfoot{float:right; clear:right; width:48%; margin-top:6px;}
+    /* もんだいの わくが ない とき（せんせいと＝えらぶ カードが 横 いっぱい）は ことばと つぎへ を まんなかに */
+    #scr-play .choices.full ~ .msg{float:left; clear:both; width:66%; margin:8px 0 0;}
+    #scr-play .choices.full ~ .playfoot{float:right; clear:none; width:32%; margin-top:8px;}
+    /* ことばが 長くて ひだりの 列が はみだす とき（ui.js の fitMsg が つける）＝ことばを みぎの 列へ */
+    #scr-play.msg-r .msg{float:right; clear:right; width:48%; margin:8px 0 0;}
+    .grown{overflow:hidden;}
+    .choice{margin:1% 1.5% 2%; max-width:200px;}
     .choice-cv{max-width:160px;}
     .choice-shape{max-width:150px;}
-    .choice-wide{max-width:440px;}
+    .choice-wide{max-width:440px; margin:0.6% 1%;}
     .stem-html img.bigimg{width:150px; height:150px;}
     .stem-html img.midimg{width:120px; height:120px;}
-    #scr-home .head,#scr-home .modes,#scr-home .tree-row,#scr-home .home-foot{float:left; clear:left; width:40%;}
-    #scr-home .glist{float:right; width:58%;}
-    /* v9＝1つの なかま（いちばん 多くて 35ひき）を 9れつ×4だんで 1がめんに。ますの 高さは 固定（なまえが 3ぎょうでも だんが ずれない） */
-    .zcard{width:10.7%; margin:3px 0.2%; padding:2px; height:106px; overflow:hidden; border-radius:10px; font-size:0.42rem; line-height:1.1; word-break:break-all;}
+    .res{overflow:hidden; padding:14px 18px;}
+    .res-l{float:left; width:42%;}
+    .res-r{float:right; width:56%; padding-top:6px;}
+    /* ずかん＝9れつ×4だん（いちばん 多い なかまは 35ひき）。ますの 高さは 固定（なまえが 3ぎょうでも だんが ずれない） */
+    .zcard,button.zcard{width:10.5%; margin:3px 0.3%; padding:2px; height:108px; font-size:0.42rem; line-height:1.15; border-radius:12px; overflow:hidden; word-break:break-all;}
     .zcard canvas{width:64px; height:64px; margin:0 auto; display:block;}
-    button.zcard{line-height:1.1;}
-    button.ztab{height:44px; padding:0 2px; white-space:nowrap; overflow:hidden;}
     #scr-zukan .head{padding-bottom:0;}
     .grown-l{float:left; width:48%;}
     .grown-r{float:right; width:48%;}
     .grown{padding:4px 12px; font-size:0.5rem; line-height:1.25;}
     .grown label{margin-top:1px;}
-    .grown table{font-size:0.46rem; line-height:1.1;}
     .grown ul li{line-height:1.25;}
     .grown input,.grown select{font-size:0.58rem; padding:2px 4px;}
     .grown table{font-size:0.5rem; line-height:1.15; margin:3px 0;}
@@ -234,6 +236,7 @@
   @media (max-width:600px){
     .gbtn,.mbtn{width:98%;}
     .zcard{width:47%;}
+    .promise li{float:none; width:auto; margin:6px 0;}
   }
 </style>
 </head>
@@ -241,109 +244,115 @@
 
 <!-- ===== はじめの がめん ===== -->
 <div id="scr-home" class="screen">
-  <div class="head"><h1>わけを はなそう</h1></div>
-  <div class="modes">
-    <button id="mode-hitori" class="mbtn"><b>ひとりで</b><span>じぶんで タップして こたえる</span></button>
-    <button id="mode-sensei" class="mbtn"><b>せんせいと</b><span>おとなが よむ・たって こたえる・わけを はなす</span></button>
-  </div>
-  <p id="mode-note" class="note"></p>
-  <div class="tree-row">
-    <canvas id="home-tree" width="110" height="110"></canvas>
-    <div class="tree-text">
-      <p id="home-rank"></p>
+  <div class="home-l">
+    <div class="logo"><h1>わけを はなそう</h1><span id="home-ver" class="note"></span></div>
+    <div class="modes">
+      <button id="mode-hitori" class="mbtn"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><circle fill="none" stroke="currentColor" stroke-width="3.5" cx="20" cy="12" r="6"/><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M20 18v14M12 26l8-5 10-5 6-4M14 46l6-14 6 14"/><circle fill="currentColor" cx="40" cy="9" r="4"/></svg></span><b>ひとりで</b></button>
+      <button id="mode-sensei" class="mbtn"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><circle fill="none" stroke="currentColor" stroke-width="3.5" cx="14" cy="9" r="6"/><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M14 15v16M6 23l8-4 8 4M8 44l6-13 6 13"/><circle fill="none" stroke="currentColor" stroke-width="3.5" cx="35" cy="22" r="5"/><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M35 27v9M29 44l6-8 6 8"/></svg></span><b>せんせいと</b></button>
+    </div>
+    <div class="tree-row">
+      <div class="tree-pic"><canvas id="home-tree" width="110" height="110"></canvas></div>
+      <div class="tree-text">
+        <p id="home-rank"></p>
+        <p id="home-stage"></p>
+        <p id="home-creature" class="note"></p>
+      </div>
+      <div id="home-meter"></div>
       <p id="home-fruits" class="note"></p>
-      <p id="home-stage"></p>
-      <p id="home-creature" class="note"></p>
+    </div>
+    <div class="home-foot">
+      <button id="zukan-btn" data-ic="book"><span id="home-zukan-count">ずかん</span></button>
+      <button id="grown-btn" class="sub small">おとなのひと（ながおし）</button>
     </div>
   </div>
   <div id="genre-list" class="glist"></div>
-  <div class="home-foot">
-    <button id="zukan-btn" class="sub"><span id="home-zukan-count">ずかん</span></button>
-    <span id="home-ver" class="note"></span>
-    <button id="grown-btn" class="sub small">おとなのひと（ながおし）</button>
-  </div>
 </div>
 
 <!-- ===== せんせいと＝はじめる まえの やくそく ===== -->
 <div id="scr-ready" class="screen" style="display:none">
-  <div class="ready">
+  <div class="rhead"><button id="ready-back" class="sub small" data-ic="back">もどる</button></div>
+  <div class="ready ku-card">
     <h2 id="ready-name"></h2>
     <p class="note">きょうの やくそく（3つ だけ）</p>
-    <ol>
-      <li><b>たって</b> こたえる</li>
-      <li>もんだいは <b>1かい</b> で きく（さいごまで）</li>
-      <li>こたえたら <b>「どうして」</b> を はなす</li>
+    <ol class="promise">
+      <li><span class="pi"><svg viewBox="0 0 48 48" aria-hidden="true"><circle fill="none" stroke="currentColor" stroke-width="4" cx="24" cy="8" r="6"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M24 14v16M13 22l11-6 11 6M16 46l8-16 8 16"/></svg></span><span class="pn">1</span><br><b>たって</b> こたえる</li>
+      <li><span class="pi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14 20a11 11 0 0 1 22 0c0 7-6 9-7 14a6 6 0 0 1-11 1"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M20 21a5 5 0 0 1 10 0"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M39 9l4-3v14"/></svg></span><span class="pn">2</span><br>もんだいは <b>1かい</b> で きく（さいごまで）</li>
+      <li><span class="pi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M8 6h32a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H22l-10 9v-9H8a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M19 15a5 5 0 1 1 7 4.5c-1.500.7-2 1.700-2 3"/><circle fill="currentColor" cx="24" cy="28" r="2.200"/></svg></span><span class="pn">3</span><br>こたえたら <b>「どうして」</b> を はなす</li>
     </ol>
     <p class="note"><span id="ready-count"></span>・おとなが もんだいを よみます</p>
-    <p><button id="ready-go">はじめる</button> <button id="ready-back" class="sub small">もどる</button></p>
+    <p><button id="ready-go" class="big go" data-ic="play">はじめる</button></p>
   </div>
 </div>
 
 <!-- ===== あそぶ ===== -->
 <div id="scr-play" class="screen" style="display:none">
   <div class="qbar">
-    <button id="play-back" class="sub small">やめる</button>
-    <span id="play-genre"></span><span id="play-no"></span><span id="play-mode" class="badge"></span>
-    <button id="say-btn" class="sub small">よむ</button>
+    <button id="play-back" class="sub small" data-ic="back">やめる</button>
+    <span id="play-dots"></span><span id="play-genre"></span><span id="play-no"></span><span id="play-mode" class="badge"></span>
+    <button id="say-btn" class="small" data-ic="sound">よむ</button>
+    <div id="tbar" class="tbar" style="display:none"><div id="tbar-fill" class="tbar-fill"></div><span id="tbar-txt" class="tbar-txt"></span></div>
   </div>
   <div id="sensei-box" class="sensei" style="display:none">
     <div class="stitle">せんせい（おとな）が よむ もんだい</div>
     <div id="sensei-text" class="stext"></div>
     <span id="sensei-note" class="snote"></span>
-    <button id="sensei-read">よんだよ</button><button id="sensei-again" class="sub" style="display:none">もういちど みる</button>
+    <button id="sensei-read" class="go" data-ic="check">よんだよ</button><button id="sensei-again" class="sub" data-ic="again" style="display:none">もういちど みる</button>
   </div>
   <div class="qbox" id="q-box">
     <div id="q-text" class="qtext"></div>
     <div id="q-stem-wrap" class="qstem"><canvas id="q-stem" width="300" height="280"></canvas><div id="q-stem-html" class="stem-html" style="display:none"></div></div>
   </div>
   <div id="choices" class="choices"></div>
-  <div id="open-box" class="open" style="display:none"><button id="open-done">はなし おわった</button></div>
+  <div id="open-box" class="open" style="display:none"><button id="open-done" class="big go" data-ic="check">はなし おわった</button></div>
   <div id="why-box" class="why" style="display:none">
     <div id="why-ask" class="why-ask">どうして そう おもったの？</div>
     <div id="frame-box" class="frame" style="display:none"><div class="wsmall">いいかたの かた（まねして いってみよう）</div><div id="frame-text"></div></div>
-    <div id="why-btns"><span class="wsmall">おとなが えらぶ：</span><button id="why-ok">はなせた</button><button id="why-help">てつだって</button><button id="why-no">もうすこし</button><button id="why-undo" class="sub">タップを やりなおす</button></div>
-    <div id="why-said" style="display:none"><button id="why-said-ok">かたを つかって いえた</button><button id="why-said-no" class="sub">もうすこし</button></div>
+    <div id="why-btns"><span class="wsmall">おとなが えらぶ：</span><button id="why-ok" data-ic="check">はなせた</button><button id="why-help" data-ic="hint">てつだって</button><button id="why-no" class="sub">もうすこし</button><button id="why-undo" class="sub small" data-ic="undo">タップを やりなおす</button></div>
+    <div id="why-said" style="display:none"><button id="why-said-ok" data-ic="check">かたを つかって いえた</button><button id="why-said-no" class="sub">もうすこし</button></div>
   </div>
   <div id="msg" class="msg"></div>
-  <div class="playfoot"><button id="next-btn" style="display:none">つぎへ</button></div>
-  <div id="tbar" class="tbar" style="display:none"><div id="tbar-fill" class="tbar-fill"></div><span id="tbar-txt" class="tbar-txt"></span></div>
+  <div class="playfoot"><button id="next-btn" data-ic="next" style="display:none">つぎへ</button></div>
 </div>
 
 <!-- ===== けっか ===== -->
 <div id="scr-result" class="screen" style="display:none">
   <div class="res" id="res-card">
-    <h2 id="res-title"></h2>
-    <div id="res-stars" class="stars"></div>
-    <p id="res-score"></p>
-    <p id="res-fruits"></p>
-    <canvas id="res-tree" width="150" height="150"></canvas>
-    <p id="res-events"></p>
-    <p><span id="res-bridge" class="bridge"></span></p>
-    <div>
-      <button id="res-again">もういちど</button>
-      <button id="res-home" class="sub">べつの もんだいへ</button>
+    <div class="res-l">
+      <div class="res-pic"><canvas id="res-tree" width="150" height="150"></canvas></div>
+      <p id="res-events"></p>
+    </div>
+    <div class="res-r">
+      <h2 id="res-title"></h2>
+      <div id="res-stars" class="stars"></div>
+      <p id="res-score"></p>
+      <p id="res-fruits"></p>
+      <div id="res-meter"></div>
+      <div>
+        <button id="res-again" class="big" data-ic="again">もういちど</button>
+        <button id="res-home" class="sub" data-ic="home">べつの もんだいへ</button>
+      </div>
+      <p><span id="res-bridge" class="bridge"></span></p>
     </div>
   </div>
 </div>
 
 <!-- ===== ずかん ===== -->
 <div id="scr-zukan" class="screen" style="display:none">
-  <div class="head"><h1>むしの ずかん</h1><span id="zukan-page" class="zpage"></span><button id="zukan-back" class="sub small right">もどる</button></div>
-  <p class="note">みのりを 24こ あつめると、たまご から むしが 1ぴき うまれるよ（たまご → ようちゅう → さなぎ → せいちゅう）。</p>
+  <div class="head"><button id="zukan-back" class="sub small" data-ic="back">もどる</button><h1>むしの ずかん</h1><span id="zukan-page" class="zpage"></span><p class="note znote">みのり 24こで たまごから 1ぴき うまれるよ</p></div>
   <div id="zukan-cats" class="ztabs"></div>
   <div id="zukan-list" class="zlist"></div>
   <!-- ずかんの おおきな え＋かいせつ（しげ指示 12/9）＝もっている 1ぴきを タップで ひらく・とじる か まわりを タップで もどる -->
   <div id="zukan-big" class="zbig" style="display:none">
     <div id="zb-box" class="zbig-in">
       <div class="zbig-pic"><canvas id="zb-cv"></canvas></div>
-      <div class="zbig-txt"><div id="zb-name" class="zb-name"></div><div id="zb-text" class="zb-text"></div><button id="zb-close">とじる</button></div>
+      <div class="zbig-txt"><div id="zb-name" class="zb-name"></div><div id="zb-text" class="zb-text"></div><button id="zb-close" data-ic="back">とじる</button></div>
     </div>
   </div>
 </div>
 
 <!-- ===== おとなのひと ===== -->
 <div id="scr-grown" class="screen" style="display:none">
-  <div class="head"><h1>おとなのひと</h1><button id="grown-back" class="sub small right">もどる</button><span class="right" style="margin-right:12px; font-size:0.58rem">ずかんを ほかのアプリと つなぐ <select id="grown-zl"><option value="auto">じどう（iPad）</option><option value="on">この端末も</option></select></span></div>
+  <div class="head"><h1>おとなのひと</h1><button id="grown-back" class="sub small right">もどる</button><span class="right note" style="margin-right:12px; margin-top:12px">ずかんを ほかのアプリと つなぐ <select id="grown-zl"><option value="auto">じどう（iPad）</option><option value="on">この端末も</option></select></span></div>
   <div class="grown"><div class="grown-l">
     <label>なまえ（ひらがな・8もじまで）<input id="grown-name" type="text" maxlength="8"></label>
     <label>1まわりの 問題の数
@@ -362,6 +371,7 @@
       <li>子が指さし・声で答えたら大人がタップ。先に「どうして そう おもったの？」が出る＝合っていても理由を言わせる</li>
       <li>言えたら「はなせた」。詰まったら「てつだって」＝言い方の型を見せて真似させる。そのあと正解・不正解</li>
       <li>1回目の間違いはヒントともう一度、2回目は解き方つきの答え。✕・減点なし。「おはなし」は正解のない問題＝理由の記録だけ</li>
+      <li>ひとりで＝子が自分でタップ（問題文は画面に出て、読み上げあり）。終わったら家の人に理由を話す</li>
     </ul>
     <h3>言い方の型（評価されるのは答えに至る過程の説明）</h3>
     <ul>
@@ -409,6 +419,9 @@
     }, false);
   } catch (e2) { /* なくても すすむ */ }
 })(window);
+</script>
+<script>
+<!--KIDUI_JS-->
 </script>
 <script>
 <!--ZLINK_JS-->

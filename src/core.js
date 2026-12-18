@@ -7,7 +7,7 @@
 
   var WH = {};
   /* このファイルを直したら この数字を +1 する。version.txt にも同じ数字を書く（build_app.py が照合する） */
-  WH.APP_VERSION = 9;
+  WH.APP_VERSION = 10;
   WH.SCHEMA = 1;
   /* ずかんの つながり（src/zlink.js・6本 共通の 部品）で つかう アプリ名。記録は S.zl（控え）と S.zlOn（つなぐ設定）＝wake_hanaso_v1 の 中 */
   WH.ZL_APP = 'wake';

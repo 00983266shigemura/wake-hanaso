@@ -40,6 +40,16 @@ def main():
     raw = read(vp).strip()
     if not re.match(r'^\d+$', raw) or int(raw) != ver:
         sys.exit('✕ version.txt（%s）と APP_VERSION（%d）が一致しません' % (raw, ver))
+    # 共通の 見た目（KIDUI・v10）＝正本 vault 30_generated/governance/cc_harness/kid_app/ui_kit/ を そのまま 写した もの（md5 の 照合は check_all）
+    kcss = read(os.path.join(ROOT, 'src', 'kidui.css'))
+    kjs = read(os.path.join(ROOT, 'src', 'kidui.js'))
+    if tpl.count('/*KIDUI_CSS*/') != 1 or tpl.count('<!--KIDUI_JS-->') != 1:
+        sys.exit('✕ template.html の KIDUI の 埋め込み印が1つずつではありません')
+    if '</style' in kcss or '</script' in kjs:
+        sys.exit('✕ KIDUI の中に </style か </script が含まれています（埋め込むと壊れる）')
+    if tpl.find('<!--KIDUI_JS-->') > tpl.find('<!--UI_JS-->'):
+        sys.exit('✕ kidui.js は ui.js より前に置く')
+    tpl = tpl.replace('/*KIDUI_CSS*/', kcss.rstrip('\n')).replace('<!--KIDUI_JS-->', kjs.rstrip('\n'))
     html = tpl
     for mark, name in PARTS:
         if '</script' in srcs[name]:

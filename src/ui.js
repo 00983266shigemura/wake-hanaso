@@ -28,30 +28,76 @@
   function delCls(n, c) { if (!hasCls(n, c)) { return; } n.className = (' ' + n.className + ' ').replace(' ' + c + ' ', ' ').replace(/^\s+|\s+$/g, ''); }
   function sensei() { return S.mode === 'sensei'; }
 
+  /* ================= あそびの タイルの 絵（v10・字が 読めなくても 絵で えらべる。白い 線の 絵） ================= */
+  var GS = 'fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"';
+  var GF = 'fill="#fff"';
+  var GICON = {
+    himo: '<path ' + GS + ' d="M4 22H44"/><circle ' + GS + ' cx="16" cy="19" r="4"/><circle ' + GS + ' cx="31" cy="19" r="4"/><path ' + GS + ' d="M6 38h36M10 34l-4 4 4 4M38 34l4 4-4 4"/>',
+    kurabe: '<path ' + GS + ' d="M5 8h15l-2.500 32H7.500zM28 8h15l-2.500 32h-10z"/><path ' + GF + ' d="M6.600 18h11.800l-1.700 22H8.300z"/><path ' + GF + ' d="M29.900 32h11.200l-0.600 8h-10z"/>',
+    shiso: '<path ' + GF + ' d="M24 30l8 12H16z"/><path ' + GS + ' stroke-width="4" d="M5 34L43 22"/><circle ' + GF + ' cx="11" cy="24" r="7"/><rect ' + GS + ' x="32" y="9" width="10" height="10" rx="2"/>',
+    kazoe: '<circle ' + GF + ' cx="10" cy="14" r="5"/><circle ' + GF + ' cx="24" cy="14" r="5"/><circle ' + GF + ' cx="38" cy="14" r="5"/><circle ' + GF + ' cx="10" cy="30" r="5"/><circle ' + GF + ' cx="24" cy="30" r="5"/><circle ' + GS + ' cx="38" cy="30" r="5"/><path ' + GS + ' d="M6 43h36"/>',
+    wakeru: '<circle ' + GF + ' cx="12" cy="7" r="3.500"/><circle ' + GF + ' cx="20" cy="7" r="3.500"/><circle ' + GF + ' cx="28" cy="7" r="3.500"/><circle ' + GF + ' cx="36" cy="7" r="3.500"/><path ' + GS + ' d="M20 15l-7 9M28 15l7 9M2 40h18M28 40h18"/><circle ' + GF + ' cx="7" cy="34" r="3.500"/><circle ' + GF + ' cx="15" cy="34" r="3.500"/><circle ' + GF + ' cx="33" cy="34" r="3.500"/><circle ' + GF + ' cx="41" cy="34" r="3.500"/>',
+    kazuhanashi: '<path ' + GS + ' d="M8 6h32a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H22l-10 9v-9H8a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path ' + GS + ' d="M12 20h9M16.500 15.500v9M28 20h9"/>',
+    nakama: '<circle ' + GF + ' cx="12" cy="13" r="7"/><circle ' + GF + ' cx="36" cy="13" r="7"/><circle ' + GF + ' cx="12" cy="36" r="7"/><path ' + GF + ' d="M36 29l7 12H29z"/><circle ' + GS + ' stroke-width="2.500" stroke-dasharray="3 4" cx="36" cy="36" r="11"/>',
+    onajie: '<rect ' + GS + ' x="3" y="11" width="16" height="22" rx="3"/><rect ' + GS + ' x="29" y="11" width="16" height="22" rx="3"/><circle ' + GF + ' cx="11" cy="20" r="4"/><circle ' + GF + ' cx="37" cy="20" r="4"/><path ' + GF + ' d="M6 30l5-5 5 5zM32 30l5-5 5 5z"/><path ' + GS + ' d="M21 19h6M21 25h6"/>',
+    katachi: '<rect ' + GF + ' x="4" y="18" width="18" height="22" rx="2"/><path ' + GF + ' d="M27 40h17L27 18z"/><path ' + GS + ' d="M14 6l10 6-10 6" opacity="0.8"/>',
+    ana: '<rect ' + GS + ' x="5" y="5" width="38" height="38" rx="4"/><path ' + GS + ' stroke-width="2.500" d="M17.700 5v38M30.300 5v38M5 17.700h38M5 30.300h38"/><circle ' + GF + ' cx="24" cy="24" r="5"/>',
+    hanashi: '<path ' + GF + ' d="M24 12C19 8 11 7 4 9v28c7-2 15-1 20 3z"/><path ' + GS + ' d="M24 12c5-4 13-5 20-3v28c-7-2-15-1-20 3z"/>',
+    mix: '<circle ' + GF + ' cx="13" cy="13" r="8"/><rect ' + GF + ' x="27" y="5" width="16" height="16" rx="3"/><path ' + GF + ' d="M13 27l9 16H4z"/><path ' + GF + ' d="M35 26l2.800 6 6.500.9-4.700 4.500 1.100 6.400L35 40.800l-5.700 3 1.100-6.400-4.700-4.500 6.500-.9z"/>'
+  };
+  function gIcon(id) { return '<span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true">' + (GICON[id] || '') + '</svg></span>'; }
+  function lvDots(level) { var i, t = '<span class="lv">'; for (i = 1; i <= 3; i++) { t += '<i' + (i <= level ? ' class="on"' : '') + '></i>'; } return t + '</span>'; }
+  function ku(name) { try { return global.KU && global.KU[name] ? global.KU : null; } catch (e) { return null; } }
+  /* ことばの 帯（v10）＝色の しるしを かえて、1がめんに おさまるかを 見なおす */
+  function msgCls(c) { el('msg').className = c; fitMsg(); }
+  /* iPad よこおきで ことばが 長く、ひだりの 列が 下に はみだす ときだけ、ことばを みぎの 列（えらぶ カードの 下）へ うつす。
+     うつしても 高く なる ときは もとへ もどす（並べ方だけ。字と しくみは かえない） */
+  function fitMsg() {
+    var p = el('scr-play'), de = doc.documentElement, h0, h1;
+    try {
+      if (!p || screen !== 'play') { return; }
+      delCls(p, 'msg-r');
+      if (!(global.innerWidth >= 900 && global.innerWidth > global.innerHeight)) { return; }
+      h0 = Math.max(de.scrollHeight, doc.body.scrollHeight);
+      if (h0 <= global.innerHeight) { return; }
+      addCls(p, 'msg-r');
+      h1 = Math.max(de.scrollHeight, doc.body.scrollHeight);
+      if (h1 > h0) { delCls(p, 'msg-r'); }
+    } catch (e) { /* 並べ方だけ */ }
+  }
+  /* こたえた あとの 小さな 粒（K27・答えの 所に 10個まで）＝あっていた カードの 1つめ（なければ ことばの 帯） */
+  function sparkleRight() {
+    var nodes = choiceNodes(), k, at = null;
+    if (!ku('sparkle')) { return; }
+    for (k = 0; k < nodes.length; k++) { if (hasCls(nodes[k], 'right')) { at = nodes[k]; break; } }
+    global.KU.sparkle(at || el('msg'));
+  }
+
   /* ================= はじめの がめん ================= */
   function renderHome() {
     var who = S.name ? S.name + ' の' : '', stage = WH.stageOf(S.cFruits), pic = WH.picById(WH.nextPicId(S));
-    var next = WH.nextRankAt(S.total), need = WH.GROW[3] - S.cFruits, i, g, st, box = el('genre-list'), b;
+    var next = WH.nextRankAt(S.total), need = WH.GROW[3] - S.cFruits, i, g, st, box = el('genre-list'), b, n = 0;
     setText(el('home-rank'), who + ' ' + WH.rankOf(S.total));
-    setText(el('home-fruits'), 'みのり ' + S.total + 'こ' + (next !== null ? '（つぎまで あと ' + (next - S.total) + 'こ）' : '（いちばん うえ！）'));
-    setText(el('home-stage'), WH.STAGE_NAME[stage] + (stage === 3 ? '' : '（せいちゅうまで あと ' + need + 'こ）'));
+    setText(el('home-fruits'), next !== null ? 'つぎの くらいまで あと ' + (next - S.total) + 'こ' : 'いちばん うえの くらい！');
+    setText(el('home-stage'), WH.STAGE_NAME[stage] + (stage === 3 ? '' : '・あと ' + need + 'こ'));
+    if (ku('meter')) { global.KU.meter(el('home-meter'), S.cFruits / WH.GROW[3], 'みのり ' + Math.min(S.cFruits, WH.GROW[3]) + '／' + WH.GROW[3]); }
     setText(el('home-creature'), stage >= 2 ? pic.name + ' に なるかな？' : 'なにに なるかな？');
     WH.paintStage(el('home-tree'), stage, pic.id);
     setText(el('home-zukan-count'), 'ずかん ' + zTotal() + 'ひき');
-    setText(el('home-ver'), '（v' + WH.APP_VERSION + '）');
+    setText(el('home-ver'), 'v' + WH.APP_VERSION);
     el('mode-hitori').className = 'mbtn' + (sensei() ? '' : ' now');
     el('mode-sensei').className = 'mbtn' + (sensei() ? ' now' : '');
-    setText(el('mode-note'), sensei() ? 'おとなが せんせい。もんだいは 1かい だけ よむよ。たって こたえて、わけを はなそう' : 'じぶんで タップして こたえよう。おわったら おうちの ひとに わけを はなそう');
     box.innerHTML = '';
     for (i = 0; i < WH.GENRES.length; i++) {
       g = WH.GENRES[i]; st = S.g[g.id];
       if (g.open && !sensei()) { continue; }
       b = doc.createElement('button'); b.className = 'gbtn g-' + g.id; b.setAttribute('data-g', g.id);
-      b.innerHTML = '<b>' + g.name + '</b><span>' + g.sub + '</span><span class="rec">' + WH.LEVEL_NAME[st.level] + (st.rounds ? '・' + st.ok + '／' + st.q + (sensei() ? '・わけ ' + st.exp : '') : '') + '</span>';
-      box.appendChild(b);
+      b.innerHTML = gIcon(g.id) + '<b' + (g.name.length > 5 ? ' class="long"' : '') + '>' + g.name + '</b>' + lvDots(st.level);
+      box.appendChild(b); n++;
     }
-    b = doc.createElement('button'); b.className = 'gbtn g-mix'; b.setAttribute('data-g', 'mix');
-    b.innerHTML = '<b>まぜまぜ</b><span>いろいろな もんだいが つぎつぎ（ほんばんみたい）</span><span class="rec">' + (S.mix.rounds ? S.mix.ok + '／' + S.mix.q + ' せいかい' : '') + '</span>';
+    /* まぜまぜ＝タイルが 4れつ×3だんに 1つ たりない とき（ひとりで＝おはなし なし）は 2つぶんの はば */
+    b = doc.createElement('button'); b.className = 'gbtn g-mix' + (n % 4 === 2 ? ' wide' : ''); b.setAttribute('data-g', 'mix');
+    b.innerHTML = gIcon('mix') + '<b>まぜまぜ</b><span class="lv"></span>';
     box.appendChild(b);
   }
 
@@ -110,7 +156,7 @@
       WH.snd.play('oshii');
       giveHint(q, -1); ensureRetest(q);
       setText(el('msg'), 'じかんだよ！ ' + WH.hintText(q) + ' もう いちど');
-      el('msg').className = 'msg warn';
+      msgCls('msg warn');
       startTimer(WH.timeFor(q));
     } else {
       revealAnswer(q, 'じかんだよ。');
@@ -127,6 +173,7 @@
     stopTimer(); WH.snd.hush();
     setText(el('play-genre'), g.name + '（' + WH.LEVEL_NAME[q.level] + '）' + (q.retest ? '・もう いちど' : ''));
     setText(el('play-no'), (G.idx + 1) + ' ／ ' + G.qs.length + ' もんめ');
+    if (ku('dots')) { global.KU.dots(el('play-dots'), G.qs.length, G.idx); }   /* すすみぐあい＝数字でなく 玉（もう いちど の 問題が 入ると 玉も ふえる） */
     setText(el('play-mode'), sensei() ? 'せんせいと' : 'ひとりで');
     setText(el('q-text'), WH.questionText(q));
     showEl('why-box', false); showEl('frame-box', false);
@@ -166,10 +213,11 @@
     }
     setText(el('msg'), q.kind === 'open' ? (sensei() ? 'こえに だして はなしてね。おわったら おとなが「はなし おわった」' : '') : (q.kind === 'multi' ? q.need + 'つ タップしてね' : (q.kind === 'order' ? 'おおきい じゅんに タップしてね' : 'どれかな？ ' + (sensei() ? 'ゆびで さしてね' : 'タップしてね'))));
     if (q.kind === 'pair') { pairPrompt(q); }
-    el('msg').className = 'msg';
+    msgCls('msg');
     el('next-btn').style.display = 'none';
     el('tbar').style.display = 'none';
     if (!sensei()) { WH.snd.say(WH.questionText(q)); startTimer(WH.timeFor(q)); }
+    fitMsg();
   }
   function paintChoices() {
     var q = G.qs[G.idx], nodes = choiceNodes(), i, cv;
@@ -183,8 +231,9 @@
     showEl('sensei-text', false); showEl('sensei-read', false); showEl('sensei-again', true);
     setText(el('sensei-note'), 'こたえを まつ（ゆびさし＝おとなが かわりに タップ）');
     if (q.kind !== 'open') { startTimer(WH.timeFor(q)); }
+    fitMsg();
   }
-  function senseiAgain() { G.reread = (G.reread || 0) + 1; showEl('sensei-text', true); setText(el('sensei-note'), 'ほんばんは 1かい だけ。れんしゅう では もういちど（' + G.reread + 'かいめ）'); }
+  function senseiAgain() { G.reread = (G.reread || 0) + 1; showEl('sensei-text', true); setText(el('sensei-note'), 'ほんばんは 1かい だけ。れんしゅう では もういちど（' + G.reread + 'かいめ）'); fitMsg(); }
 
   /* ================= こたえる ================= */
   function onChoice(i) {
@@ -273,7 +322,7 @@
       G.pk.wrong = wrong;
       giveHint(q, -1); ensureRetest(q);
       setText(el('msg'), (timeout ? 'じかんだよ！ ' : 'おしい！ ') + WH.pairHint(q, wrong) + '。もう いちど ' + pairMarks(q, wrong) + ' を えらんでね');
-      el('msg').className = 'msg warn';
+      msgCls('msg warn');
       startTimer(WH.timeFor(q));
     } else {
       revealAnswer(q, timeout ? 'じかんだよ。' : '');
@@ -295,7 +344,7 @@
       WH.snd.play('oshii');
       giveHint(q, wrongIdx); ensureRetest(q);
       setText(el('msg'), 'おしい！ ' + WH.hintText(q) + (q.kind === 'choose' ? '' : ' もう いちど えらんでね'));
-      el('msg').className = 'msg warn';
+      msgCls('msg warn');
       startTimer(WH.timeFor(q));
     } else {
       revealAnswer(q, '');
@@ -319,7 +368,7 @@
     else { for (k = 0; k < q.answerSets[0].length; k++) { addCls(nodes[q.answerSets[0][k]], 'right'); setText(nodes[q.answerSets[0][k]].getElementsByClassName('mark')[0], '○'); } }
     ensureRetest(q);
     setText(el('msg'), head + 'こたえは これ。' + WH.whyText(q) + retestNote());
-    el('msg').className = 'msg warn';
+    msgCls('msg warn');
     el('next-btn').style.display = 'inline-block';
     afterQuestion(q, false);
   }
@@ -332,13 +381,15 @@
     if (G.expNow === 2) { fr += 1; bonus += '（わけを はなせた ＋1）'; }
     G.fruits += fr;
     setText(el('msg'), 'せいかい！ ' + (G.tries === 0 ? WH.praise() + '。' : 'なおせたね。') + 'みのり ' + fr + 'こ ' + bonus + retestNote());
-    el('msg').className = 'msg good';
+    msgCls('msg good');
     el('next-btn').style.display = 'inline-block';
     afterQuestion(q, true);
+    sparkleRight();
   }
   function afterQuestion(q, right) {
     /* ひとりで＝おうちの ひとへの はし（K25） */
     if (!sensei() && right && G.tries === 0) { setText(el('msg'), el('msg').textContent + ' おうちの ひとに「どうして そう おもった？」を はなして みよう'); }
+    fitMsg();
   }
   /* まちがえた もんだい は 2〜3問 あとに もう いちど（K23・同じ型・同じレベル・1問に つき 1回）。1回目の まちがい（じかんぎれ も）で 予定する */
   function ensureRetest(q) {
@@ -357,7 +408,7 @@
     setText(el('why-ask'), WH.WHY_ASK[WH.ri(2)]);
     showEl('why-box', true); showEl('frame-box', false); showEl('why-said', false); showEl('why-btns', true); showEl('why-undo', q.kind !== 'open');
     setText(el('msg'), q.kind === 'open' ? 'はなせたかな？ おとなが えらんでね' : 'わけを はなしたら、おとなが えらんでね');
-    el('msg').className = 'msg';
+    msgCls('msg');
     WH.snd.play('hanashi');
   }
   /* おとなの 代理タップの やりなおし＝こたえを 取り消して えらびなおす（こたえた 回数には 数えない） */
@@ -367,7 +418,7 @@
     G.why = false; G.pending = null; G.frameShown = false;
     showEl('why-box', false); showEl('frame-box', false);
     clearPicks();
-    setText(el('msg'), 'もう いちど えらんでね'); el('msg').className = 'msg';
+    setText(el('msg'), 'もう いちど えらんでね'); msgCls('msg');
     if (G.read) { startTimer(WH.timeFor(q)); }
   }
   function rateWhy(exp) {
@@ -389,9 +440,11 @@
       G.done = true; G.ok++; if (!q.retest) { G.firstOk++; G.firstOkMain++; }
       G.fruits += (exp === 2 ? 2 : (exp === 1 ? 1 : 0));
       setText(el('msg'), (exp === 2 ? 'よく はなせたね。みのり 2こ' : (exp === 1 ? 'かたを つかって いえたね。みのり 1こ' : 'つぎは かたを つかって みよう')) + '。たとえば：' + WH.whyText(q));
-      el('msg').className = 'msg good';
+      msgCls('msg good');
       WH.snd.play(exp === 2 ? 'ok' : 'ok2');
       el('next-btn').style.display = 'inline-block';
+      fitMsg();
+      if (exp > 0 && ku('sparkle')) { global.KU.sparkle(el('msg')); }
       return;
     }
     evaluate(q, G.pending);
@@ -424,6 +477,7 @@
     setText(el('res-title'), G.ok === G.qs.length ? 'ぜんぶ せいかい！' : 'おつかれさま！');
     setText(el('res-score'), gname + '：' + G.qs.length + 'もんちゅう ' + G.ok + 'もん せいかい' + (sensei() ? '・わけを はなせた ' + G.exp + 'もん' : ''));
     setText(el('res-stars'), stars);
+    if (ku('stars')) { global.KU.stars(el('res-stars'), G.firstOk, G.ok, G.qs.length); }   /* 字は 同じ ★☆・。1つずつ 出す */
     setText(el('res-fruits'), 'みのり ＋' + G.fruits + 'こ（ぜんぶで ' + S.total + 'こ）');
     for (i = 0; i < events.length; i++) {
       if (events[i].kind === 'stage') { lines.push(WH.STAGE_NAME[events[i].stage] + ' に なった！'); }
@@ -440,8 +494,10 @@
     sizeCanvas(el('res-tree'), visitor ? 200 : 150, visitor ? 200 : 150);
     lastRes = visitor ? { stage: 3, id: visitor, pic: true } : { stage: WH.stageOf(S.cFruits), id: WH.nextPicId(S), pic: false };
     if (lastRes.pic) { WH.paintPic(el('res-tree'), lastRes.id); } else { WH.paintStage(el('res-tree'), lastRes.stage, lastRes.id); }
+    if (ku('meter')) { global.KU.meter(el('res-meter'), visitor ? 1 : S.cFruits / WH.GROW[3], visitor ? 'うまれた！' : 'みのり ' + Math.min(S.cFruits, WH.GROW[3]) + '／' + WH.GROW[3]); }
     stopTimer(); WH.snd.hush();
     show('result');
+    if (visitor && ku('confetti')) { global.KU.confetti(); }   /* 大きな 達成（うまれた）だけ 紙ふぶき（K27） */
   }
 
   /* ================= ずかん（うまれた むし） ================= */
@@ -718,13 +774,14 @@
       WH.saveState(S); renderGrown(); setText(el('grown-ver'), 'きろくを けしました');
     });
     global.addEventListener('resize', function () {
-      if (screen === 'play' && G) { if (WH.hasStem(G.qs[G.idx])) { WH.paintStem(G.qs[G.idx], el('q-stem'), G.hint); } paintChoices(); }
+      if (screen === 'play' && G) { if (WH.hasStem(G.qs[G.idx])) { WH.paintStem(G.qs[G.idx], el('q-stem'), G.hint); } paintChoices(); fitMsg(); }
       if (screen === 'home') { renderHome(); }
       if (screen === 'zukan') { renderZukan(); }
     }, false);
     WH.snd.on = (S.sound !== false); WH.snd.voice = (S.voice !== false);
     on('grown-snd-test', sndTest);
     bindPress();
+    if (ku('decorate')) { global.KU.decorate(); }   /* ボタンの 絵（data-ic）。字は 変えない */
     doc.addEventListener('visibilitychange', function () { if (doc.hidden && WH.snd.keep) { try { WH.snd.keep.pause(); } catch (e) { /* つぎの タッチで もどる */ } } }, false);
     doc.addEventListener('touchend', function () { WH.snd.unlock(); }, false);
     doc.addEventListener('click', function (ev) { WH.snd.unlock(); if (ev.target && ev.target.tagName === 'BUTTON') { WH.snd.play('tap'); } }, false);

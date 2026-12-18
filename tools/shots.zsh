@@ -11,7 +11,7 @@ mkdir -p "$OUT"
 rm -rf "$ROOT/logs/img"; cp -R "$ROOT/img" "$ROOT/logs/img"   # 無音の複製（logs/）から 絵が 見えるように
 for t in "$@"; do
   TMR=""; [[ "$t" == timer* ]] && { TMR="&timer=1"; t="${t#timer}"; }
-  "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=20000 --window-size=1024,700 --hide-scrollbars \
+  "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=20000 --window-size=1024,700 --hide-scrollbars --blink-settings=preferredColorScheme=1 \
     --screenshot="$OUT/shot_$t.png" "file://$ROOT/tools/fit_check.html#size=1024x640&shot=$t$TMR" > /dev/null 2>&1
   [[ -s "$OUT/shot_$t.png" ]] && print "✓ $t → $OUT/shot_$t.png" || print "✕ $t"
 done
