@@ -19,7 +19,7 @@ document.getElementById('f').onload = function () {
     ok(w.WH.TIME_SEC.hanashi[3] === 0 && w.WH.TIME_SEC.himo[3] === 20 && w.WH.TIME_SEC.onajie[3] === 15, 'おはなし＝時間なし・ひも 20・おなじ え 15（練習帳の〈時間〉を 1問あたりに）');
     /* (1) ひとりで＝ぼうが 出る */
     w.WH.ui.setMode('hitori'); w.WH.ui.state().g.himo.level = 2;
-    w.WH.ui.startRound('himo');
+    w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('himo');
     tm = w.WH.ui.timer();
     ok(el('tbar').style.display === 'block' && tm.total === w.WH.TIME_SEC.himo[2] && tm.timer !== null, 'ぼうが 出て 動いている total=' + tm.total);
     /* (2) じかんぎれ 1回目 */
@@ -42,7 +42,7 @@ document.getElementById('f').onload = function () {
     el('play-back').click();
     /* (5) せんせいと＝よんだよ の あとで はじまる */
     w.WH.ui.setMode('sensei'); w.WH.ui.state().g.kazoe.level = 2;
-    w.WH.ui.startRound('kazoe'); w.WH.ui.begin();
+    w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('kazoe'); w.WH.ui.begin();
     ok(el('tbar').style.display === 'none' && tm.timer === null, 'せんせいと＝よむ まえは ぼうが 動かない');
     w.WH.ui.senseiRead();
     ok(tm.timer !== null && tm.total === w.WH.TIME_SEC.kazoe[2], 'よんだよ の あとに 動く total=' + tm.total);
@@ -55,12 +55,12 @@ document.getElementById('f').onload = function () {
     ok(r.done === true && r.ok === 1, 'わけの あとに 正解');
     el('play-back').click();
     /* (6) おはなし＝時間なし */
-    w.WH.ui.startRound('hanashi'); w.WH.ui.begin(); w.WH.ui.senseiRead();
+    w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('hanashi'); w.WH.ui.begin(); w.WH.ui.senseiRead();
     ok(el('tbar').style.display === 'none' && tm.timer === null, 'おはなし は ぼうなし');
     el('play-back').click();
     /* (8) ふたつ きく＝組の 秒数は 練習帳の〈時間〉そのまま。1つめの あとの じかんぎれ は のこりの しるし だけ ヒント→2回目は その しるしの こたえ */
     ok(w.WH.PAIR_SEC.himo === 40 && w.WH.PAIR_SEC.shiso === 60 && w.WH.PAIR_SEC.cup === 60 && w.WH.PAIR_SEC.pile === 40 && w.WH.PAIR_SEC.kazoe === 60 && w.WH.PAIR_SEC.wakeru === 90, '組の 秒数＝ひも40・シーソー60・コップ60・まめ40・かぞえる60・わける90');
-    w.WH.ui.setMode('hitori'); w.WH.ui.state().g.himo.level = 3; w.WH.ui.startRound('himo');
+    w.WH.ui.setMode('hitori'); w.WH.ui.state().g.himo.level = 3; w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('himo');
     q = w.WH.makeKind('himo', 3, 'pair'); w.WH.ui.forceQuestion(q);
     ok(tm.total === 40 && tm.timer !== null, 'ふたつ きく ひも＝40びょう total=' + tm.total);
     w.WH.ui.onChoice(q.parts[0].answerIndex);
@@ -69,7 +69,7 @@ document.getElementById('f').onload = function () {
     w.WH.ui.timeout();
     ok(r.done === true && tm.timer === null && el('next-btn').style.display !== 'none' && el('choices').getElementsByClassName('choice')[q.parts[1].answerIndex].className.indexOf('right') >= 0, '2回目の じかんぎれ＝△ の こたえ');
     el('play-back').click();
-    w.WH.ui.setMode('sensei'); w.WH.ui.state().g.kurabe.level = 3; w.WH.ui.startRound('kurabe'); w.WH.ui.begin();
+    w.WH.ui.setMode('sensei'); w.WH.ui.state().g.kurabe.level = 3; w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('kurabe'); w.WH.ui.begin();
     q = w.WH.makeKind('kurabe', 3, 'pair', 'cup'); w.WH.ui.forceQuestion(q);
     ok(tm.timer === null, 'せんせいと ふたつ きく＝よむ まえは 動かない');
     w.WH.ui.senseiRead();

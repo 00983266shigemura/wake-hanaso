@@ -16,6 +16,27 @@
   var WH = global.WH, COL = WH.COL, D = WH.draw, rnd = WH.rnd, ri = WH.ri, pick = WH.pick, shuffle = WH.shuffle, uniqNums = WH.uniqNums;
   var itemsWhere = WH.itemsWhere, itemById = WH.itemById;
   var NAMES = ['はなこさん', 'たろうくん', 'ももちゃん', 'けんくん'];
+  /* 決まった 数の 話（v11・しげ指示 12/19「決まった数の話に絞る」＝全部を きいて まる の こえで 録音するため）。
+     話の 番号から 決まる たねで 中身を 作る（同じ 番号＝毎回 同じ 話）。番号は ふだんの らんすうで えらび、前の 話と 同じには しない。
+     key＝話の 種類・n＝レベルごとの 話の 数・cand＝えらんで よい 番号の 条件・pin＝番号を 決めて 作る（こえの 一覧・自己点検） */
+  var POOL = { kazu: 20, tsukuru: 20 }, lastPool = {};   /* kazu 40→20（v11・こえを 端末に しまえる 量へ＝しげ決定 12/20） */
+  WH.POOL = POOL;
+  function pooled(key, level, cand, pin, make) {
+    var ids = [], i, sid, keep, out, t, pk = key + level;
+    if (pin === undefined || pin === null) {
+      for (i = 0; i < POOL[key]; i++) { if (!cand || cand(i)) { ids.push(i); } }
+      if (ids.length > 1 && lastPool[pk] !== undefined) { i = ids.indexOf(lastPool[pk]); if (i >= 0) { ids.splice(i, 1); } }
+      sid = ids[ri(ids.length)]; lastPool[pk] = sid;
+    } else { sid = pin; }
+    keep = WH.rngGet(); WH.seed(7919 * level + 104729 * (sid + 1) + (key === 'kazu' ? 0 : 31337));
+    out = null;
+    for (t = 0; t < 40 && !out; t++) { out = make(sid); }
+    WH.seed(keep);
+    if (out) { out.storyId = sid; }
+    return out;
+  }
+  WH.poolLast = function () { return lastPool; };
+  WH.poolReset = function () { lastPool = {}; };
 
   /* ================= 0 共通（順位・ふたつ きく） ================= */
   function orderDesc(vals) { var idx = [], i; for (i = 0; i < vals.length; i++) { idx.push(i); } idx.sort(function (a, b) { return vals[b] - vals[a]; }); return idx; }
@@ -312,7 +333,9 @@
       total = 16 + ri(5); c1 = 5 + ri(6); c2 = 4 + ri(6);
       if (c2 === c1) { c2 = c1 - 1; }
       if (c1 + c2 > total - 2) { return null; }
-      kindList = shuffle(KAZOE_KINDS); k = kindList[0]; k2 = kindList[1];
+      /* v11＝ふたつ きく は となりの 形と 組む（こえの 文を しぼる・しげ決定 12/20） */
+      i = ri(KAZOE_KINDS.length); k = KAZOE_KINDS[i]; k2 = KAZOE_KINDS[(i + 1) % KAZOE_KINDS.length];
+      kindList = [k, k2].concat(shuffle(KAZOE_KINDS.filter(function (x) { return x !== k && x !== k2; })));
       pts = scatter(total, 5, 5);
       for (i = 0; i < total; i++) { items.push({ x: pts[i].x, y: pts[i].y, kind: i < c1 ? k : (i < c1 + c2 ? k2 : kindList[2 + ri(2)]) }); }
       q = { g: 'kazoe', sub: sub, schema: sub, level: level, items: shuffle(items), target: k, target2: k2, answer: c1, answer2: c2, choices: pairNums(c1, c2, 5, 1, 20), cType: 'num', v: ri(2), nItems: 3 };
@@ -375,12 +398,13 @@
 
   /* ================= 5 わける ================= */
   var WAKERU_LV = { 1: { subs: ['zutsu'], people: [2, 3], each: [2, 2] }, 2: { subs: ['zutsu', 'hitoshiku'], people: [2, 4], each: [2, 3] }, 3: { subs: ['zutsu', 'hitoshiku', 'amari'], people: [3, 4], each: [2, 3] } };
-  var WAKERU_ITEMS = ['ringo', 'ichigo', 'mikan', 'banana', 'kuri', 'kaki'];
+  /* v11＝こえを 端末に しまえる 量へ（しげ決定 12/20）：もの 6→4・ふたつ きく は となりの ものと 組む */
+  var WAKERU_ITEMS = ['ringo', 'ichigo', 'mikan', 'kuri'];
   function makeWakeru(level, sch) {
-    var lv = WAKERU_LV[level], sub = sch, n = lv.people[0] + ri(lv.people[1] - lv.people[0] + 1), e = lv.each[0] + ri(lv.each[1] - lv.each[0] + 1), it = pick(WAKERU_ITEMS), q, its, e2;
+    var lv = WAKERU_LV[level], sub = sch, n = lv.people[0] + ri(lv.people[1] - lv.people[0] + 1), e = lv.each[0] + ri(lv.each[1] - lv.each[0] + 1), it = pick(WAKERU_ITEMS), q, its, e2, i;
     if (sub === 'zutsu' && level === 3) {
       /* ふたつ きく＝2つの ものを それぞれ ずつ くばる（練習帳10＝2こずつ・3こずつ） */
-      its = shuffle(WAKERU_ITEMS).slice(0, 2); e = 2 + ri(2); e2 = 5 - e;
+      i = ri(WAKERU_ITEMS.length); its = [WAKERU_ITEMS[i], WAKERU_ITEMS[(i + 1) % WAKERU_ITEMS.length]]; e = 2 + ri(2); e2 = 5 - e;
       q = { g: 'wakeru', sub: sub, schema: sub, level: level, people: n, each: e, each2: e2, item: its[0], item2: its[1], answer: n * e, answer2: n * e2, total: n * e, cType: 'num', v: ri(2), nItems: 2 };
       q.choices = pairNums(q.answer, q.answer2, 5, 2, 16);
       return numPair(q, q.answer, q.answer2);
@@ -432,7 +456,15 @@
   /* 解き方＝fueteheru ふえて へる（1人の 数）・yaritori やりとり（あげる・もらう＝2人の 数）・kurabete くらべて いくつ おおい */
   var STORY_FOOD = ['ringo', 'mikan', 'banana', 'kuri', 'ichigo', 'kaki', 'daikon'];
   var STEP_WORDS = [['つくりました', 'もらいました', 'かってきました', 'ひろいました'], ['たべました', 'あげました', 'おとしました']];
-  function makeKazuhanashi(level, sch) {
+  /* 話の 番号 → 解き方（番号を 解き方の 数で わった あまり）。レベルごとに POOL.kazu 話 */
+  function kazuSchemas(level) { var l = SCHEMA_LV.kazuhanashi[level], out = [], i; for (i = 0; i < l.length; i++) { if (out.indexOf(l[i]) < 0) { out.push(l[i]); } } return out; }
+  function makeKazuhanashi(level, sch, pin) {
+    var list = kazuSchemas(level), si = list.indexOf(sch);
+    if (si < 0) { si = 0; }
+    return pooled('kazu', level, function (id) { return id % list.length === si; }, pin, function (sid) { return kazu1(level, list[sid % list.length]); });
+  }
+  WH.makeKazuhanashi = makeKazuhanashi;
+  function kazu1(level, sch) {
     var who = shuffle(NAMES), it = itemById(pick(STORY_FOOD)), a, steps = [], v, tries, b, cnt = level === 1 ? 1 : (level === 2 ? 2 : 3), i, ok, txt, q;
     if (sch === 'yaritori') { return makeYaritori(level, who, it); }
     if (sch === 'kurabete') { return makeKurabete(level, who, it); }
@@ -1082,10 +1114,17 @@
       its = shuffle(itemsWhere(function (it) { return !!it.food || !!it.animal || !!it.ride; })).slice(0, 2);
       return { g: 'hanashi', sub: sub, level: level, kind: 'open', cType: 'none', pics: [its[0].id, its[1].id], model: '「わたしは ' + its[0].name + ' が すき です。どうして かと いうと、△△ だから です」', v: ri(2) };
     }
-    its = shuffle(WH.ITEMS); a = pick(itemsWhere(function (it) { return !!it.animal; })); b = pick(itemsWhere(function (it) { return !!it.food; })); c = pick(itemsWhere(function (it) { return !!it.ride || !!it.carry; }));
-    q = { g: 'hanashi', sub: sub, level: level, kind: 'open', cType: 'none', pics: level === 2 ? [a.id, b.id] : [a.id, b.id, c.id], v: ri(2) };
-    q.model = 'たとえば「ある ひ、' + a.name + ' が ' + b.name + ' を みつけました。' + (level === 3 ? c.name + ' に のせて（' + c.name + ' を もって）、' : '') + 'おうちに かえって、みんなで たべました。おしまい」';
-    return q;
+    return makeTsukuru(level < 2 ? 2 : level, null);
+  }
+  /* えで おはなし＝絵の 組は レベルごとに 決まった POOL.tsukuru 組（てつだって の おてほんを こえで 読むため・v11） */
+  function makeTsukuru(level, pin) {
+    return pooled('tsukuru', level, null, pin, function () {
+      var a, b, c, q;
+      a = pick(itemsWhere(function (it) { return !!it.animal; })); b = pick(itemsWhere(function (it) { return !!it.food; })); c = pick(itemsWhere(function (it) { return !!it.ride || !!it.carry; }));
+      q = { g: 'hanashi', sub: 'tsukuru', level: level, kind: 'open', cType: 'none', pics: level === 2 ? [a.id, b.id] : [a.id, b.id, c.id], v: ri(2) };
+      q.model = 'たとえば「ある ひ、' + a.name + ' が ' + b.name + ' を みつけました。' + (level === 3 ? c.name + ' に のせて（' + c.name + ' を もって）、' : '') + 'おうちに かえって、みんなで たべました。おしまい」';
+      return q;
+    });
   }
 
   /* ================= 制限時間（秒）＝練習帳の〈時間〉を 1問あたりに ならした値。いちばん上の レベルが 本番の 水準（K11）
@@ -1496,6 +1535,95 @@
     return '「○○ だから です」';
   }
   WH.frameText = frameText;
+  /* てつだって で 読む 文＝いいかたの かたから かぎかっこと しるしを 取った もの */
+  function frameSay(q) { return frameText(q).replace(/[「」○△]/g, ''); }
+  WH.frameSay = frameSay;
+
+  /* ================= こえの 一覧（v11）＝読む 文の 全部。tools/voice_list.html → make_voice.py が 録音する =================
+     問題文は 画面に 出さず、きいて まる の こえ（KVOICE）で 読む（しげ指示 12/19）。ここに 無い 文は 自己点検が FAIL に する。
+     作り方の 表（SCHEMA_LV・○_LV）から 出うる 組を 全部 数える（多すぎる 文は 決まった 話＝pooled に しぼる） */
+  function voiceTexts() {
+    var out = [], seen = {}, lv, i, j, k, s, sch, kk, keepLast = {}, keepRng = WH.rngGet(), last = WH.poolLast(), FQ = [];
+    function add(t) { if (t && !seen[t]) { seen[t] = true; out.push(t); } }
+    function addQ(q) { var x; for (x = 0; x < 2; x++) { q.v = x; add(questionText(q)); } }
+    function inLv(gid, l, name) { return SCHEMA_LV[gid][l].indexOf(name) >= 0; }
+    var HS = ['musubi', 'magari', 'zure', 'tsunagi'], KK = ['kuro', 'maru', 'sankaku', 'batsu', 'shikaku', 'hoshi'];
+    /* ひも */
+    for (lv = 1; lv <= 3; lv++) {
+      for (s = 0; s < HS.length; s++) {
+        if (!inLv('himo', lv, HS[s])) { continue; }
+        for (i = 0; i < HIMO_LV[lv].asks.length; i++) { addQ({ g: 'himo', schema: HS[s], kind: 'choose', ask: HIMO_LV[lv].asks[i] }); }
+        if (HIMO_LV[lv].pair) { for (i = 0; i < 2; i++) { for (j = 0; j < 2; j++) { addQ({ g: 'himo', schema: HS[s], kind: 'pair', parts: [{ ask: ['long', 'short'][i] }, { ask: ['third', 'thirdshort'][j] }] }); } } }
+      }
+    }
+    /* くらべる */
+    for (lv = 1; lv <= 3; lv++) {
+      for (s = 0; s < 2; s++) {
+        sch = ['cup', 'pile'][s];
+        if (!inLv('kurabe', lv, sch)) { continue; }
+        if (lv === 3) { for (i = 0; i < 2; i++) { for (j = 0; j < 2; j++) { addQ({ g: 'kurabe', sub: sch, kind: 'pair', parts: [{ ask: ['most', 'second'][i] }, { ask: ['fourth', 'third'][j] }] }); } } }
+        else { for (i = 0; i < KURABE_LV[lv].asks.length; i++) { addQ({ g: 'kurabe', sub: sch, kind: 'choose', ask: KURABE_LV[lv].asks[i] }); } }
+      }
+    }
+    addQ({ g: 'kurabe', sub: 'taiou' }); addQ({ g: 'kurabe', sub: 'gyaku' }); addQ({ g: 'kurabe', sub: 'narabe' });
+    /* シーソー＝kihon は 1・2 が ひとつ きく（じゅんばんが 1れつ＝ask は そのまま）・3 は ふたつ きく。tsuriai は 4つ どれも ありうる */
+    addQ({ g: 'shiso', schema: 'okikae' });
+    for (lv = 1; lv <= 2; lv++) { for (i = 0; i < SHISO_LV[lv].asks.length; i++) { addQ({ g: 'shiso', schema: 'kihon', kind: 'choose', ask: SHISO_LV[lv].asks[i] }); } }
+    for (i = 0; i < SHISO_PAIRS.length; i++) { addQ({ g: 'shiso', schema: 'kihon', kind: 'pair', parts: [{ ask: SHISO_PAIRS[i][0] }, { ask: SHISO_PAIRS[i][1] }] }); }
+    for (i = 0; i < 4; i++) { addQ({ g: 'shiso', schema: 'tsuriai', kind: 'choose', ask: ['heavy', 'light', 'second', 'secondlight'][i] }); }
+    /* かぞえる */
+    for (i = 0; i < KK.length; i++) {
+      addQ({ g: 'kazoe', sub: 'count', kind: 'choose', target: KK[i] });
+      addQ({ g: 'kazoe', sub: 'count', kind: 'pair', target: KK[i], target2: KK[(i + 1) % KK.length] });
+    }
+    addQ({ g: 'kazoe', sub: 'diff' }); addQ({ g: 'kazoe', sub: 'same' });
+    /* わける＝レベルごとの 人数・こずつ の はばを 全部 */
+    for (i = 0; i < WAKERU_ITEMS.length; i++) {
+      for (lv = 1; lv <= 3; lv++) {
+        for (k = WAKERU_LV[lv].people[0]; k <= WAKERU_LV[lv].people[1]; k++) {
+          for (kk = WAKERU_LV[lv].each[0]; kk <= WAKERU_LV[lv].each[1]; kk++) {
+            if (lv < 3 && inLv('wakeru', lv, 'zutsu')) { addQ({ g: 'wakeru', sub: 'zutsu', kind: 'choose', item: WAKERU_ITEMS[i], people: k, each: kk }); }
+            if (inLv('wakeru', lv, 'hitoshiku')) { addQ({ g: 'wakeru', sub: 'hitoshiku', kind: 'choose', item: WAKERU_ITEMS[i], people: k, each: kk, total: k * kk }); }
+          }
+          if (inLv('wakeru', lv, 'amari')) { for (kk = 1; kk <= Math.min(3, k - 1); kk++) { addQ({ g: 'wakeru', sub: 'amari', kind: 'choose', item: WAKERU_ITEMS[i], people: k, total: k + kk }); } }
+          if (lv === 3) { j = (i + 1) % WAKERU_ITEMS.length; for (kk = 2; kk <= 3; kk++) { addQ({ g: 'wakeru', sub: 'zutsu', kind: 'pair', item: WAKERU_ITEMS[i], item2: WAKERU_ITEMS[j], people: k, each: kk, each2: 5 - kk }); } }
+        }
+      }
+    }
+    /* かずの おはなし＝決まった 話（POOL.kazu × 3レベル）。話の 中で v も 決まる */
+    for (k in last) { if (last.hasOwnProperty(k)) { keepLast[k] = last[k]; } }
+    for (lv = 1; lv <= 3; lv++) { for (i = 0; i < POOL.kazu; i++) { FQ.push(makeKazuhanashi(lv, null, i)); add(questionText(FQ[FQ.length - 1])); } }
+    for (lv = 2; lv <= 3; lv++) { for (i = 0; i < POOL.tsukuru; i++) { FQ.push(makeTsukuru(lv, i)); } }
+    WH.poolReset(); for (k in keepLast) { if (keepLast.hasOwnProperty(k)) { WH.poolLast()[k] = keepLast[k]; } }
+    WH.seed(keepRng);
+    /* なかま・おなじ え・かたち・あな・おはなし */
+    addQ({ g: 'nakama', sub: 'hazure' }); addQ({ g: 'nakama', sub: 'chikai' }); addQ({ g: 'nakama', sub: 'niteiru' }); addQ({ g: 'nakama', sub: 'wakeru2' });
+    addQ({ g: 'nakama', sub: 'wakeoo', choices: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], need: 6 });
+    addQ({ g: 'onajie', schema: 'onaji' }); addQ({ g: 'onajie', schema: 'chigau' }); addQ({ g: 'onajie', schema: 'muki' });
+    addQ({ g: 'katachi', sub: 'awase' }); addQ({ g: 'katachi', sub: 'kaiten' }); addQ({ g: 'katachi', sub: 'kirenai' }); addQ({ g: 'katachi', sub: 'naname' }); addQ({ g: 'katachi', sub: 'ori' });
+    for (i = 0; i < WAKE_PAT.length; i++) { addQ({ g: 'katachi', sub: 'wake', pat: WAKE_PAT[i] }); }
+    addQ({ g: 'ana' });
+    for (i = 0; i < SHITSUMON.length; i++) { add(SHITSUMON[i].q); }
+    addQ({ g: 'hanashi', sub: 'docchi' }); addQ({ g: 'hanashi', sub: 'tsukuru' });
+    /* てつだって の おてほん（frameSay） */
+    add(frameSay({ kind: 'pair' }));
+    for (s = 0; s < HS.length; s++) { add(frameSay({ g: 'himo', schema: HS[s] })); }
+    for (i = 0; i < 4; i++) { add(frameSay({ g: 'kurabe', sub: ['taiou', 'gyaku', 'cup', 'pile'][i] })); }
+    for (i = 0; i < SHISO_KINDS.length; i++) { for (j = 0; j < SHISO_KINDS.length; j++) { if (j !== i) { for (k = 2; k <= 3; k++) { add(frameSay({ g: 'shiso', schema: 'okikae', A: SHISO_KINDS[i], B: SHISO_KINDS[j], r: k })); } } } }
+    add(frameSay({ g: 'shiso', schema: 'tsuriai' })); add(frameSay({ g: 'shiso', schema: 'kihon' }));
+    add(frameSay({ g: 'kazoe' })); add(frameSay({ g: 'wakeru' }));
+    for (i = 0; i < 3; i++) { add(frameSay({ g: 'kazuhanashi', schema: ['fueteheru', 'yaritori', 'kurabete'][i] })); }
+    add(frameSay({ g: 'nakama', sub: 'hazure' })); add(frameSay({ g: 'nakama', sub: 'wakeru2', need: 3 })); add(frameSay({ g: 'nakama', sub: 'wakeoo', need: 6 }));
+    for (i = 0; i < 3; i++) { add(frameSay({ g: 'onajie', schema: ['onaji', 'chigau', 'muki'][i] })); }
+    for (i = 0; i < 3; i++) { add(frameSay({ g: 'katachi', sub: ['kaiten', 'naname', 'awase'][i] })); }
+    add(frameSay({ g: 'ana' }));
+    for (i = 0; i < SHITSUMON.length; i++) { add(frameSay({ g: 'hanashi', model: SHITSUMON[i].model })); }
+    kk = itemsWhere(function (it) { return !!it.food || !!it.animal || !!it.ride; });
+    for (i = 0; i < kk.length; i++) { add(frameSay({ g: 'hanashi', model: '「わたしは ' + kk[i].name + ' が すき です。どうして かと いうと、△△ だから です」' })); }
+    for (i = 0; i < FQ.length; i++) { add(frameSay(FQ[i])); }
+    return out;
+  }
+  WH.voiceTexts = voiceTexts;
   var PRAISE = ['よく みくらべたね', 'じゅんばんに みたね', 'さいごまで たしかめたね', 'おちついて えらべたね', 'ていねいに やったね', 'わけまで いえたね'];
   WH.praise = function () { return pick(PRAISE); };
   WH.WHY_ASK = ['どうして そう おもったの？', 'どうして それに したの？'];
@@ -1555,6 +1683,33 @@
     var g, lvl, i, j, k, q, n, s, seen, cnt, a, b, c, canvas, texts, hits, kk, allText = '', id, vals, schs, list, rep = 0, nRounds = 0, mode;
     var K12 = { onajie: 0, onajieBad: 0, trap: 0, trapBad: 0, odd: 0, oddBad: 0, rot: 0, rotBad: 0 }, K31 = { n: 0, same: 0 }, PAIRN = 0;
     WH.seed(4242);
+    /* K34 こえ＝出る 問題文と てつだって の 文が 全部 こえの 一覧に ある（一覧に 無い 文は 録音が 無く 読めない）。
+       かずの おはなし・えで おはなし は 決まった 話から（同じ 番号＝同じ 話・同じ 話は 続かない） */
+    (function () {
+      var vt = voiceTexts(), set = {}, miss = [], n = 0, gi, lv, r, qq, t, sids = {}, nsid = 0, rep = 0, prev = {}, fr, gid;
+      for (gi = 0; gi < vt.length; gi++) { set[vt[gi]] = true; }
+      for (gi = 0; gi < GENRES.length; gi++) {
+        gid = GENRES[gi].id;
+        for (lv = 1; lv <= 3; lv++) {
+          for (r = 0; r < 300; r++) {
+            qq = makeQuestion(gid, lv); n++;
+            t = questionText(qq); if (!set[t] && miss.length < 5) { miss.push(t); }
+            fr = frameSay(qq); if (!set[fr] && miss.length < 5) { miss.push(fr); }
+            if (qq.storyId !== undefined) {
+              if (!sids[gid + lv + ':' + qq.storyId]) { sids[gid + lv + ':' + qq.storyId] = 1; nsid++; }
+              if (prev[gid + lv] === qq.storyId) { rep++; }
+              prev[gid + lv] = qq.storyId;
+            }
+          }
+        }
+      }
+      ok(miss.length === 0, 'K34 こえ もんだいぶんと てつだって が ぜんぶ いちらんに ある（' + n + 'もん・いちらん ' + vt.length + '・なし ' + miss.join(' / ') + '）');
+      ok(nsid > 40 && nsid <= 3 * POOL.kazu + 2 * POOL.tsukuru, 'K34 こえ おはなしは きまった はなしから（' + nsid + ' わ）');
+      qq = makeKazuhanashi(2, null, 5); t = makeKazuhanashi(2, null, 5);
+      ok(questionText(qq) === questionText(t) && qq.storyId === 5, 'K34 こえ おなじ ばんごうは おなじ はなし');
+      ok(rep === 0, 'K34 こえ おなじ はなしは つづかない（' + rep + '）');
+      out.push('K34 こえの いちらん ' + vt.length + 'ぶん・おはなしは レベルごとに ' + POOL.kazu + 'わ・えで おはなし ' + POOL.tsukuru + 'くみ');
+    })();
     /* K10 本番基準（bench.js の 表）＝いちばん上を 型ごとに 200問。どれか 1つでも 足りない 型が あれば FAIL */
     for (g = 0; g < GENRES.length; g++) {
       s = benchStats(GENRES[g].id, 200);

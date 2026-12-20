@@ -91,8 +91,9 @@
     for (i = 0; i < WH.GENRES.length; i++) {
       g = WH.GENRES[i]; st = S.g[g.id];
       if (g.open && !sensei()) { continue; }
-      b = doc.createElement('button'); b.className = 'gbtn g-' + g.id; b.setAttribute('data-g', g.id);
-      b.innerHTML = gIcon(g.id) + '<b' + (g.name.length > 5 ? ' class="long"' : '') + '>' + g.name + '</b>' + lvDots(st.level);
+      b = doc.createElement('button'); b.className = 'gbtn g-' + g.id + (g.id === S.lastGenre ? ' g-rest' : ''); b.setAttribute('data-g', g.id);
+      if (g.id === S.lastGenre) { b.setAttribute('data-rest', '1'); }   /* さっき えらんだ 型＝つづけては えらべない（しげ指示 12/19・まぜまぜは いつでも） */
+      b.innerHTML = gIcon(g.id) + '<b' + (g.name.length > 5 ? ' class="long"' : '') + '>' + g.name + '</b>' + (g.id === S.lastGenre ? '<span class="lv">つぎは ほかの</span>' : lvDots(st.level));
       box.appendChild(b); n++;
     }
     /* まぜまぜ＝タイルが 4れつ×3だんに 1つ たりない とき（ひとりで＝おはなし なし）は 2つぶんの はば */
@@ -104,6 +105,8 @@
   /* ================= 1まわり ================= */
   function startRound(gid) {
     var i, qs, order = [], ids = [];
+    if (gid !== 'mix' && gid === S.lastGenre) { return; }   /* 同じ 型を つづけて えらばない（しげ指示 12/19） */
+    S.lastGenre = (gid === 'mix') ? '' : gid; WH.saveState(S);   /* まぜまぜ は しるしを けす＝X→まぜまぜ→X は よい（6本 共通） */
     for (i = 0; i < WH.GENRES.length; i++) { if (!WH.GENRES[i].open || sensei()) { ids.push(WH.GENRES[i].id); } }
     if (gid === 'mix') {
       while (order.length < S.perRound) { order = order.concat(WH.shuffle(ids)); }
@@ -177,8 +180,9 @@
     setText(el('play-mode'), sensei() ? 'せんせいと' : 'ひとりで');
     setText(el('q-text'), WH.questionText(q));
     showEl('why-box', false); showEl('frame-box', false);
-    /* せんせいと＝もんだい文は おとなの おびに。子の ますには 出さない。よむ ボタンも 出さない */
-    showEl('q-text', !sensei());
+    /* もんだい文は 子の 画面に 出さない（v11・しげ指示 12/19）＝ひとりで は きいて まる の こえで 読む・せんせいと は おとなの おびに。
+       もういちど きく ボタンは ひとりで だけ */
+    showEl('q-text', false);
     showEl('say-btn', !sensei());
     showEl('sensei-box', sensei());
     if (sensei()) { setText(el('sensei-text'), WH.questionText(q)); showEl('sensei-text', true); showEl('sensei-read', true); showEl('sensei-again', false); setText(el('sensei-note'), 'おとなが 1かい だけ よむ → 「よんだよ」'); }
@@ -193,8 +197,8 @@
     } else if (q.g === 'hanashi' && q.pics) {
       stem.style.display = 'none'; el('q-stem-html').style.display = 'block'; s = ''; for (i = 0; i < q.pics.length; i++) { s += imgTag(q.pics[i], q.pics.length === 3 ? 'midimg' : 'bigimg'); } el('q-stem-html').innerHTML = s; showEl('q-box', true);
     } else if (q.g === 'hanashi') {
-      stem.style.display = 'none'; el('q-stem-html').style.display = 'block'; el('q-stem-html').innerHTML = '<div class="bigq">' + (sensei() ? '' : WH.questionText(q)) + '</div>'; showEl('q-box', !sensei());
-    } else { showEl('q-box', !sensei()); stem.style.display = 'none'; el('q-stem-html').style.display = 'none'; }
+      stem.style.display = 'none'; el('q-stem-html').style.display = 'block'; el('q-stem-html').innerHTML = ''; showEl('q-box', false);
+    } else { showEl('q-box', false); stem.style.display = 'none'; el('q-stem-html').style.display = 'none'; }   /* 絵の ない 問題＝文を 出さないので からの わくも 出さない */
     /* えらびし */
     box.innerHTML = ''; box.className = 'choices' + (q.cType === 'wide' ? ' wide' : '') + (q.g === 'nakama' && q.kind === 'multi' ? (q.choices.length >= 8 ? ' eight' : ' six') : '') + (el('q-box').style.display === 'none' ? ' full' : '') + (q.kind !== 'open' && q.choices.length >= 5 ? ' five' : '');
     if (q.kind !== 'open' && q.choices.length >= 5 && q.cType !== 'wide') { cs = [Math.round(cs[0] * 0.85), Math.round(cs[1] * 0.85)]; }
@@ -429,7 +433,7 @@
       G.frameShown = true;
       setText(el('frame-text'), WH.frameText(q));
       showEl('frame-box', true); showEl('why-btns', false); showEl('why-said', true);
-      WH.snd.say(WH.frameText(q).replace(/[「」○△]/g, ''));
+      WH.snd.say(WH.frameSay(q));   /* きいて まる の こえ（こえの 一覧に ある 文） */
       return;
     }
     G.expNow = exp; G.frameShown = false;
@@ -475,6 +479,7 @@
     for (i = 0; i < events.length; i++) { if (events[i].kind === 'visitor') { zlSync(); break; } }   /* 手に いれた ときに その虫を 送る（届かなければ 次に 開いた とき） */
     for (i = 0; i < G.qs.length; i++) { stars += (i < G.firstOk) ? '★' : (i < G.ok ? '☆' : '・'); }
     setText(el('res-title'), G.ok === G.qs.length ? 'ぜんぶ せいかい！' : 'おつかれさま！');
+    el('res-again').style.display = (G.gid === 'mix') ? '' : 'none';   /* 同じ 型を つづけて えらばない＝もういちど は まぜまぜ の ときだけ（しげ指示 12/19） */
     setText(el('res-score'), gname + '：' + G.qs.length + 'もんちゅう ' + G.ok + 'もん せいかい' + (sensei() ? '・わけを はなせた ' + G.exp + 'もん' : ''));
     setText(el('res-stars'), stars);
     if (ku('stars')) { global.KU.stars(el('res-stars'), G.firstOk, G.ok, G.qs.length); }   /* 字は 同じ ★☆・。1つずつ 出す */
@@ -721,7 +726,7 @@
     var gb = el('grown-btn');
     el('genre-list').addEventListener('click', function (ev) {
       var t = ev.target, n = 0;
-      while (t && n < 4) { if (t.getAttribute && t.getAttribute('data-g')) { startRound(t.getAttribute('data-g')); return; } t = t.parentNode; n++; }
+      while (t && n < 4) { if (t.getAttribute && t.getAttribute('data-g')) { if (t.getAttribute('data-rest')) { WH.snd.play('oshii'); return; } startRound(t.getAttribute('data-g')); return; } t = t.parentNode; n++; }
     }, false);
     on('mode-hitori', function () { S.mode = 'hitori'; WH.saveState(S); renderHome(); });
     on('mode-sensei', function () { S.mode = 'sensei'; WH.saveState(S); renderHome(); });
@@ -807,6 +812,47 @@
     function wrongIdx(qq) { var w = []; for (k = 0; k < qq.choices.length; k++) { if (k !== qq.answerIndex) { w.push(k); } } return w; }
     TM.on = false; stopTimer();
     WH.seed(11);
+    /* K34 こえ（v11）＝問題文は 画面に 出さず、きいて まる の こえ（KV）で 読む。表に 無い 文は 0。せんせいと は おとなが よむ（こえは 出さない） */
+    (function () {
+      var KV = global.KV, c0, rest, g0, gi, nq = 0, nmiss = 0, boxBad = 0;
+      S.mode = 'hitori'; S.lastGenre = ''; renderHome(); show('home');
+      S.g.wakeru.level = 2; startRound('wakeru');
+      ok(!!KV && KV.last[0] === WH.questionText(G.qs[0]) && el('q-text').offsetHeight === 0, 'K34 こえ もんだいぶんは みせずに こえで よむ（' + (KV ? KV.last[0] : 'KV なし') + '）');
+      el('say-btn').click(); ok(!!KV && KV.last[0] === WH.questionText(G.qs[0]) && el('say-btn').textContent.indexOf('もういちど きく') >= 0, 'K34 こえ もういちど きく で もういちど よむ');
+      /* ぜんぶの 型・3レベルで 出して、こえの 文が 表に ある・からの わくを 出さない */
+      for (gi = 0; gi < WH.GENRES.length; gi++) {
+        if (WH.GENRES[gi].open) { continue; }
+        for (c0 = 1; c0 <= 3; c0++) {
+          S.lastGenre = ''; S.g[WH.GENRES[gi].id].level = c0; startRound(WH.GENRES[gi].id); nq++;
+          if (KV && KV.last[0] !== WH.questionText(G.qs[0])) { nmiss++; }
+          if (!WH.hasStem(G.qs[0]) && el('q-box').style.display !== 'none') { boxBad++; }
+        }
+      }
+      ok(nmiss === 0 && boxBad === 0, 'K34 こえ ぜんぶの かたで よむ・えの ない もんだいは からの わくを ださない（' + nq + 'かい・よまない ' + nmiss + '・から ' + boxBad + '）');
+      c0 = KV ? KV.calls : 0;
+      S.mode = 'sensei'; S.lastGenre = ''; S.g.kazoe.level = 1; startRound('kazoe'); beginFromReady();
+      ok(!!KV && KV.calls === c0 && el('sensei-text').textContent === WH.questionText(G.qs[0]) && el('sensei-text').style.display !== 'none', 'K34 こえ せんせいと は おとなが よむ（こえは ださない）');
+      senseiRead(); onChoice(G.qs[0].answerIndex); rateWhy(1);
+      ok(!!KV && KV.calls === c0 + 1 && KV.last[0] === WH.frameSay(G.qs[0]), 'K34 こえ てつだって の おてほんも こえで よむ');
+      ok(!!KV && KV.miss.length === 0, 'K34 こえ ひょうに ない ぶん 0（' + (KV ? KV.miss.slice(0, 3).join(' / ') : '') + '）');
+      /* K35 同じ 型を つづけて えらばない（しげ指示 12/19・まぜまぜは いつでも） */
+      S.mode = 'hitori'; renderHome(); show('home');
+      rest = el('genre-list').querySelector('[data-g="kazoe"]');
+      ok(!!rest && rest.getAttribute('data-rest') === '1' && el('genre-list').querySelectorAll('[data-rest]').length === 1, 'K35 さっきの かただけ えらべない しるし');
+      g0 = G; startRound('kazoe'); ok(G === g0, 'K35 おなじ かたを つづけて はじめない');
+      rest.click(); ok(G === g0, 'K35 しるしの タイルを おしても はじまらない');
+      startRound('mix'); ok(G.gid === 'mix', 'K35 まぜまぜは いつでも');
+      ok(S.lastGenre === '', 'K35 まぜまぜで しるしが きえる');
+      startRound('mix'); ok(G.gid === 'mix' && G !== g0, 'K35 まぜまぜは つづけても よい');
+      startRound('kazoe'); ok(G.gid === 'kazoe', 'K35 まぜまぜを はさめば おなじ かたも よい');
+      startRound('himo'); ok(G.gid === 'himo' && S.lastGenre === 'himo', 'K35 ほかの かたは えらべる');
+      G.idx = G.qs.length - 1; G.ok = 0; finishRound(); ok(el('res-again').style.display === 'none', 'K35 けっかの もういちど は かくす（まぜまぜ いがい）');
+      startRound('mix'); G.idx = G.qs.length - 1; finishRound(); ok(el('res-again').style.display !== 'none', 'K35 まぜまぜ の けっかは もういちど を だす');
+      if (KV) { KV.hush(); KV.hideBand(); }
+      S.lastGenre = ''; stopTimer(); renderHome(); show('home');
+      lines.push('K34 こえ よんだ かいすう ' + (KV ? KV.calls : 0) + '・ひょうの ぶん ' + (KV ? Object.keys(KV.MAP).length : 0) + '・ひょうに ない ' + (KV ? KV.miss.length : 0));
+      lines.push('K35 おなじ かたは つづけて えらべない（まぜまぜは いつでも）');
+    })();
     /* K26 押した 手ごたえ＝子どもが 押す ボタン ぜんぶ＋えらぶ カード */
     S.mode = 'hitori'; renderHome(); show('home');
     S.g.himo.level = 1; startRound('himo');
@@ -844,7 +890,7 @@
     lines.push('K21 OK 1かいめ ヒント・2かいめ こたえ（ばつ なし）');
     lines.push('K23 OK まちがえた もんだい は ' + (at - G.idx) + 'もん あとに もう いちど');
     /* K21 ふたつ きく（ひとりで）＝片方だけ 合っても 組で まちがい 1回。ちがった しるし だけ ヒント→2回目は その しるしの こたえ。K23 は 組ごと */
-    S.g.himo.level = 3; startRound('himo');
+    S.g.himo.level = 3; S.lastGenre = ''; startRound('himo');   /* v11 から 同じ 型は つづけて えらべない＝ためしでは ときはなす */
     q = WH.makeKind('himo', 3, 'pair'); G.qs[G.idx] = q; renderQuestion();
     planned = G.qs.length; k0 = G.firstOk;
     ok(el('msg').textContent.indexOf('○') >= 0, 'K21 ふたつ きく＝さいしょは ○');
@@ -893,7 +939,7 @@
     ok(q.kind === 'open' && el('open-box').style.display !== 'none' && el('choices').style.display === 'none', 'おはなし＝えらびし なし・はなし おわった ボタン');
     el('open-done').click(); ok(G.why === true, 'おはなし＝はなし おわった → どうして？ の きろく');
     rateWhy(2); ok(G.done === true && G.fruits >= 2, 'おはなし＝はなせた で みのり');
-    S.mode = 'hitori'; startRound('hanashi'); q = G.qs[G.idx]; ok(q.kind !== 'open', 'ひとりで＝おはなしの 型でも こたえの ある もんだい に なる');
+    S.mode = 'hitori'; S.lastGenre = ''; startRound('hanashi'); q = G.qs[G.idx]; ok(q.kind !== 'open', 'ひとりで＝おはなしの 型でも こたえの ある もんだい に なる');
     stopTimer(); renderHome(); show('home'); TM.on = true;
     /* ZL＝ずかんの つながり（P10＝パソコンの 検査からは 何も 送らない・控えの 虫は 色・v9＝108ひき・なかま 5つで きりかえ） */
     (function () {

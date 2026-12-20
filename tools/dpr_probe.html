@@ -12,7 +12,7 @@ document.getElementById('f').onload = function () {
   function size(x) { return x.clientWidth + 'x' + x.clientHeight + ' attr=' + x.width + 'x' + x.height; }
   try {
     put('dpr=' + w.devicePixelRatio);
-    w.WH.seed(3); w.WH.ui.setMode('hitori'); w.WH.ui.state().g.ana.level = 2; w.WH.ui.startRound('ana');
+    w.WH.seed(3); w.WH.ui.setMode('hitori'); w.WH.ui.state().g.ana.level = 2; w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('ana');
     r = w.WH.ui.round(); q = r.qs[r.idx]; sz = w.WH.stemSize(q);
     cv = d.getElementById('q-stem');
     a = size(cv); put('1回目の 描画のあと ' + a);

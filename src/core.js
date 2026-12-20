@@ -7,7 +7,7 @@
 
   var WH = {};
   /* このファイルを直したら この数字を +1 する。version.txt にも同じ数字を書く（build_app.py が照合する） */
-  WH.APP_VERSION = 10;
+  WH.APP_VERSION = 11;
   WH.SCHEMA = 1;
   /* ずかんの つながり（src/zlink.js・6本 共通の 部品）で つかう アプリ名。記録は S.zl（控え）と S.zlOn（つなぐ設定）＝wake_hanaso_v1 の 中 */
   WH.ZL_APP = 'wake';
@@ -34,6 +34,7 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   WH.seed = function (s) { rngState = (s === null || s === undefined) ? null : (s | 0); };
+  WH.rngGet = function () { return rngState; };   /* 決まった 話の たね（v11）＝いまの らんすうを 控えて、あとで WH.seed で もどす */
   function ri(n) { return Math.floor(rnd() * n); }
   function pick(arr) { return arr[ri(arr.length)]; }
   function shuffle(arr) {
@@ -287,26 +288,18 @@
       return true;
     } catch (e) { return false; }
   };
-  snd.say = function (t) {
-    var u;
-    if (!snd.on || snd.voice === false) { return false; }
-    try {
-      if (!global.speechSynthesis || !global.SpeechSynthesisUtterance) { return false; }
-      global.speechSynthesis.cancel();
-      u = new global.SpeechSynthesisUtterance(t);
-      u.lang = 'ja-JP'; u.rate = 0.9;
-      global.speechSynthesis.speak(u);
-      return true;
-    } catch (e) { return false; }
-  };
-  snd.hush = function () { try { if (global.speechSynthesis) { global.speechSynthesis.cancel(); } } catch (e) { /* なくても */ } };
+  /* よみあげ＝きいて まる の こえ（KVOICE・録音・v11）。端末の 合成の こえ（speechSynthesis）は 使わない（しげ指示 12/19「きいてまるの声に統一」）。
+     KV が 無い（自己点検で core.js だけ 読んだ）ときは 何も しない */
+  snd.say = function () { return false; };
+  snd.hush = function () {};
+  if (global.KV && global.KV.attach) { global.KV.attach(snd); }
 
   /* ================= きろく（端末内保存） ================= */
   WH.GENRE_IDS = [];   /* gen.js が うめる */
   function freshState() {
     var g = {}, i;
     for (i = 0; i < WH.GENRE_IDS.length; i++) { g[WH.GENRE_IDS[i]] = { level: 1, rounds: 0, q: 0, ok: 0, exp: 0 }; }
-    return { schema: WH.SCHEMA, name: '', perRound: 5, mode: 'sensei', total: 0, cFruits: 0, cIndex: 0, zukan: [], lap: 0, g: g, mix: { rounds: 0, q: 0, ok: 0, exp: 0 } };
+    return { schema: WH.SCHEMA, name: '', perRound: 5, mode: 'sensei', lastGenre: '', total: 0, cFruits: 0, cIndex: 0, zukan: [], lap: 0, g: g, mix: { rounds: 0, q: 0, ok: 0, exp: 0 } };
   }
   WH.freshState = freshState;
   function loadState() {

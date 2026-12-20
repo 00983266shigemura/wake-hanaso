@@ -76,7 +76,7 @@ document.getElementById('f').onload = function () {
   function playRound(gid, senseiMode) {
     var q, r, planned0, qq;
     w.WH.ui.setMode(senseiMode ? 'sensei' : 'hitori');
-    w.WH.ui.startRound(gid);
+    w.WH.ui.state().lastGenre = "";w.WH.ui.startRound(gid);
     if (senseiMode) { if (meas('ready')) { stop(); } w.WH.ui.begin(); }
     planned0 = w.WH.ui.round().planned;
     for (q = 0; q < 24 && el('scr-result').style.display === 'none'; q++) {
@@ -110,7 +110,7 @@ document.getElementById('f').onload = function () {
       for (t = 0; t < 300 && !q; t++) { q = w.WH.makeQuestion(gid, 3, null, sch); if ((q.kind === 'pair') !== wantPair || (q.kind === 'open' && !senseiMode)) { q = null; } }
       if (!q) { return false; }
       w.WH.ui.setMode(senseiMode ? 'sensei' : 'hitori'); w.WH.ui.state().g[gid].level = 3;
-      w.WH.ui.startRound(gid); if (senseiMode) { w.WH.ui.begin(); }
+      w.WH.ui.state().lastGenre = "";w.WH.ui.startRound(gid); if (senseiMode) { w.WH.ui.begin(); }
       w.WH.ui.forceQuestion(q);
       if (senseiMode) { w.WH.ui.senseiRead(); }
       if (meas(tag)) { stop(); }
