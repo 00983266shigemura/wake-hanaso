@@ -315,7 +315,20 @@
     WH.cleanZukan(s);
     return s;
   }
-  function saveState(s) { try { if (global.localStorage) { global.localStorage.setItem(WH.STORE_KEY, JSON.stringify(s)); } } catch (e) { /* 保存できなくても あそべる */ } }
+  /* 保存（12/21）＝保存の 時刻（saved）を 付ける。端末に ある 記録の ほうが 新しい ときは 上書きしない
+     （開いた しゅんかんに 記録が 読めず はじめの 記録で 始まった ときに、本当の 記録を 消さない ため） */
+  function saveState(s) {
+    var old = null, raw;
+    try {
+      if (!global.localStorage) { return false; }
+      raw = global.localStorage.getItem(WH.STORE_KEY);
+      if (raw) { try { old = JSON.parse(raw); } catch (e0) { old = null; } }
+      if (old && old.schema === s.schema && ((old.saved || 0) > (s.saved || 0) || (!s.saved && (old.total || 0) > (s.total || 0)))) { WH.saveBlocked = (WH.saveBlocked || 0) + 1; return false; }
+      s.saved = (new Date()).getTime();
+      global.localStorage.setItem(WH.STORE_KEY, JSON.stringify(s));
+      return true;
+    } catch (e) { return false; /* 保存できなくても あそべる */ }
+  }
   WH.loadState = loadState; WH.saveState = saveState;
 
   /* 1まわりの あとの レベルの 上げ下げ＝はじめて正解が 8わり以上なら 上へ・4わり以下なら 下へ（K10） */

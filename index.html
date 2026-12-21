@@ -855,7 +855,8 @@ button.zcard.press{-webkit-box-shadow:0 1px 0 var(--ki-d); box-shadow:0 1px 0 va
     if (global.applicationCache && global.applicationCache.addEventListener) {
       var ac = global.applicationCache;
       var fallback = function () { if (st.going) { if (st.tGo) { global.clearTimeout(st.tGo); } jump(st.going); } };
-      ac.addEventListener('progress', function (ev) { if (st.going && ev && ev.total) { fill(ev.loaded / ev.total); } }, false);
+      /* 進みぐあいは 棒と 数で 出す（12/21 しげ「かなり時間がかかる」＝どこまで 進んだか 見える ように） */
+      ac.addEventListener('progress', function (ev) { if (st.going && ev && ev.total) { fill(ev.loaded / ev.total); msg('あたらしく なるよ ' + ev.loaded + '／' + ev.total); } }, false);
       ac.addEventListener('updateready', function () { if (!st.going) { return; } try { ac.swapCache(); } catch (e) { /* 2回目 */ } global.location.reload(); }, false);
       ac.addEventListener('noupdate', fallback, false);
       ac.addEventListener('cached', fallback, false);
@@ -2389,7 +2390,20 @@ window.KV.MAP = {
     WH.cleanZukan(s);
     return s;
   }
-  function saveState(s) { try { if (global.localStorage) { global.localStorage.setItem(WH.STORE_KEY, JSON.stringify(s)); } } catch (e) { /* 保存できなくても あそべる */ } }
+  /* 保存（12/21）＝保存の 時刻（saved）を 付ける。端末に ある 記録の ほうが 新しい ときは 上書きしない
+     （開いた しゅんかんに 記録が 読めず はじめの 記録で 始まった ときに、本当の 記録を 消さない ため） */
+  function saveState(s) {
+    var old = null, raw;
+    try {
+      if (!global.localStorage) { return false; }
+      raw = global.localStorage.getItem(WH.STORE_KEY);
+      if (raw) { try { old = JSON.parse(raw); } catch (e0) { old = null; } }
+      if (old && old.schema === s.schema && ((old.saved || 0) > (s.saved || 0) || (!s.saved && (old.total || 0) > (s.total || 0)))) { WH.saveBlocked = (WH.saveBlocked || 0) + 1; return false; }
+      s.saved = (new Date()).getTime();
+      global.localStorage.setItem(WH.STORE_KEY, JSON.stringify(s));
+      return true;
+    } catch (e) { return false; /* 保存できなくても あそべる */ }
+  }
   WH.loadState = loadState; WH.saveState = saveState;
 
   /* 1まわりの あとの レベルの 上げ下げ＝はじめて正解が 8わり以上なら 上へ・4わり以下なら 下へ（K10） */
@@ -4770,6 +4784,7 @@ window.KV.MAP = {
   /* ================= 1まわり ================= */
   function startRound(gid) {
     var i, qs, order = [], ids = [];
+    freshen();   /* 始める 前に 新しい 記録が ないか 読みなおす（12/21） */
     if (gid !== 'mix' && gid === S.lastGenre) { return; }   /* 同じ 型を つづけて えらばない（しげ指示 12/19） */
     S.lastGenre = (gid === 'mix') ? '' : gid; WH.saveState(S);   /* まぜまぜ は しるしを けす＝X→まぜまぜ→X は よい（6本 共通） */
     for (i = 0; i < WH.GENRES.length; i++) { if (!WH.GENRES[i].open || sensei()) { ids.push(WH.GENRES[i].id); } }
@@ -5264,6 +5279,7 @@ window.KV.MAP = {
     rows += '<tr><td>まぜまぜ</td><td>−</td><td>' + S.mix.rounds + '</td><td>' + S.mix.q + '</td><td>' + S.mix.ok + '</td><td>' + (S.mix.exp || 0) + '</td></tr>';
     t.innerHTML = '<tr><th>かた</th><th>レベル</th><th>かい</th><th>もん</th><th>せいかい</th><th>わけ</th></tr>' + rows;
     setText(el('grown-ver'), verText());
+    if (refetch || WH.saveBlocked) { setText(el('grown-ver'), el('grown-ver').textContent + '・きろくを よみなおした ' + refetch + 'かい・うわがきを とめた ' + (WH.saveBlocked || 0) + 'かい'); }
     setText(el('grown-off'), offText());
     el('reset-2').style.display = 'none';
   }
@@ -5336,6 +5352,17 @@ window.KV.MAP = {
   }
   function showOff() { if (screen === 'grown') { setText(el('grown-off'), offText()); } }
   WH.offText = offText;
+  /* きろくの よみなおし（12/21 しげ「再起動したときに レベルが リセットされて やさしい に なっている ことが ある。再度起動すると もとに 戻る」）。
+     原因は 実機で 未確定（推測＝開いた しゅんかんに 端末の 記録が まだ 読めず、はじめの 記録で 始まった）。
+     そこで 開いて 少し あと・画面に もどった とき・あそびを 始める ときに 読みなおし、保存の 時刻が 新しい 記録なら そちらへ 切りかえる */
+  var refetch = 0;
+  function freshen() {
+    var s2 = null;
+    if (screen !== 'home') { return; }
+    try { s2 = WH.loadState(); } catch (e) { return; }
+    if (!s2 || !((s2.saved || 0) > (S.saved || 0) || (!S.saved && (s2.total || 0) > (S.total || 0)))) { return; }
+    S = s2; refetch++; renderHome();
+  }
   function watchCache() {
     var ac = global.applicationCache;
     if (!ac || !ac.addEventListener) { return; }
@@ -5437,7 +5464,7 @@ window.KV.MAP = {
     on('reset-1', function () { el('reset-2').style.display = 'inline-block'; });
     on('reset-2', function () {
       var keep = { name: S.name, perRound: S.perRound, sound: S.sound, voice: S.voice, mode: S.mode, zlOn: S.zlOn };
-      S = WH.freshState(); S.name = keep.name; S.perRound = keep.perRound; S.sound = keep.sound; S.voice = keep.voice; S.mode = keep.mode;
+      S = WH.freshState(); S.saved = (new Date()).getTime(); S.name = keep.name; S.perRound = keep.perRound; S.sound = keep.sound; S.voice = keep.voice; S.mode = keep.mode;
       if (keep.zlOn === true) { S.zlOn = true; }   /* ずかんの つながりの 設定は 子の きろくでは ない＝のこす */
       WH.saveState(S); renderGrown(); setText(el('grown-ver'), 'きろくを けしました');
     });
@@ -5455,6 +5482,9 @@ window.KV.MAP = {
     doc.addEventListener('click', function (ev) { WH.snd.unlock(); if (ev.target && ev.target.tagName === 'BUTTON') { WH.snd.play('tap'); } }, false);
     tidyUrl();
     watchCache();
+    global.setTimeout(freshen, 700); global.setTimeout(freshen, 2500); global.setTimeout(freshen, 6000);
+    doc.addEventListener('visibilitychange', function () { if (!doc.hidden) { freshen(); } }, false);
+    global.addEventListener('pageshow', function () { freshen(); }, false);
     renderHome();
     show('home');
     zlSync();   /* ずかんの つながり＝開いた とき 1回（つながない 端末では 何も しない） */

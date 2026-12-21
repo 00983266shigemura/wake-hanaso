@@ -105,6 +105,7 @@
   /* ================= 1まわり ================= */
   function startRound(gid) {
     var i, qs, order = [], ids = [];
+    freshen();   /* 始める 前に 新しい 記録が ないか 読みなおす（12/21） */
     if (gid !== 'mix' && gid === S.lastGenre) { return; }   /* 同じ 型を つづけて えらばない（しげ指示 12/19） */
     S.lastGenre = (gid === 'mix') ? '' : gid; WH.saveState(S);   /* まぜまぜ は しるしを けす＝X→まぜまぜ→X は よい（6本 共通） */
     for (i = 0; i < WH.GENRES.length; i++) { if (!WH.GENRES[i].open || sensei()) { ids.push(WH.GENRES[i].id); } }
@@ -599,6 +600,7 @@
     rows += '<tr><td>まぜまぜ</td><td>−</td><td>' + S.mix.rounds + '</td><td>' + S.mix.q + '</td><td>' + S.mix.ok + '</td><td>' + (S.mix.exp || 0) + '</td></tr>';
     t.innerHTML = '<tr><th>かた</th><th>レベル</th><th>かい</th><th>もん</th><th>せいかい</th><th>わけ</th></tr>' + rows;
     setText(el('grown-ver'), verText());
+    if (refetch || WH.saveBlocked) { setText(el('grown-ver'), el('grown-ver').textContent + '・きろくを よみなおした ' + refetch + 'かい・うわがきを とめた ' + (WH.saveBlocked || 0) + 'かい'); }
     setText(el('grown-off'), offText());
     el('reset-2').style.display = 'none';
   }
@@ -671,6 +673,17 @@
   }
   function showOff() { if (screen === 'grown') { setText(el('grown-off'), offText()); } }
   WH.offText = offText;
+  /* きろくの よみなおし（12/21 しげ「再起動したときに レベルが リセットされて やさしい に なっている ことが ある。再度起動すると もとに 戻る」）。
+     原因は 実機で 未確定（推測＝開いた しゅんかんに 端末の 記録が まだ 読めず、はじめの 記録で 始まった）。
+     そこで 開いて 少し あと・画面に もどった とき・あそびを 始める ときに 読みなおし、保存の 時刻が 新しい 記録なら そちらへ 切りかえる */
+  var refetch = 0;
+  function freshen() {
+    var s2 = null;
+    if (screen !== 'home') { return; }
+    try { s2 = WH.loadState(); } catch (e) { return; }
+    if (!s2 || !((s2.saved || 0) > (S.saved || 0) || (!S.saved && (s2.total || 0) > (S.total || 0)))) { return; }
+    S = s2; refetch++; renderHome();
+  }
   function watchCache() {
     var ac = global.applicationCache;
     if (!ac || !ac.addEventListener) { return; }
@@ -772,7 +785,7 @@
     on('reset-1', function () { el('reset-2').style.display = 'inline-block'; });
     on('reset-2', function () {
       var keep = { name: S.name, perRound: S.perRound, sound: S.sound, voice: S.voice, mode: S.mode, zlOn: S.zlOn };
-      S = WH.freshState(); S.name = keep.name; S.perRound = keep.perRound; S.sound = keep.sound; S.voice = keep.voice; S.mode = keep.mode;
+      S = WH.freshState(); S.saved = (new Date()).getTime(); S.name = keep.name; S.perRound = keep.perRound; S.sound = keep.sound; S.voice = keep.voice; S.mode = keep.mode;
       if (keep.zlOn === true) { S.zlOn = true; }   /* ずかんの つながりの 設定は 子の きろくでは ない＝のこす */
       WH.saveState(S); renderGrown(); setText(el('grown-ver'), 'きろくを けしました');
     });
@@ -790,6 +803,9 @@
     doc.addEventListener('click', function (ev) { WH.snd.unlock(); if (ev.target && ev.target.tagName === 'BUTTON') { WH.snd.play('tap'); } }, false);
     tidyUrl();
     watchCache();
+    global.setTimeout(freshen, 700); global.setTimeout(freshen, 2500); global.setTimeout(freshen, 6000);
+    doc.addEventListener('visibilitychange', function () { if (!doc.hidden) { freshen(); } }, false);
+    global.addEventListener('pageshow', function () { freshen(); }, false);
     renderHome();
     show('home');
     zlSync();   /* ずかんの つながり＝開いた とき 1回（つながない 端末では 何も しない） */
