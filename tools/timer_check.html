@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- わけを はなそう ── 制限時間の 検査（CCが使う。tools/check_all.zsh から よぶ・無音の複製で）
-     (1) ひとりで＝問題を出すと ぼうが 出て へっていく  (2) じかんぎれ 1回目＝ヒント＋ぼうが もどる  (3) 2回目＝こたえが 出て「つぎへ」・もう いちど が あとに はさまる
+     (1) ひとりで＝問題を出すと ぼうが 出て へっていく  (2) じかんぎれ 1回目＝止まって「つぎへ」・あとで もう いちど  (3) もう いちど の じかんぎれ＝こたえ
      (4) 正解すると ぼうが 止まる  (5) せんせいと＝「よんだよ」の あとに ぼうが はじまる  (6) おはなし（こたえの ない もんだい）は 時間なし  (7) 型ごとの 秒数が 15〜60・むずかしい ほど みじかい -->
 <html lang="ja"><head><meta charset="utf-8"><title>timer check</title></head>
 <body style="margin:0">
@@ -13,7 +13,7 @@ document.getElementById('f').onload = function () {
   function el(id) { return d.getElementById(id); }
   function ok(c, label) { n++; if (!c) { fails.push(label); } }
   try {
-    w.WH.seed(5);
+    w.WH.seed(5); w.AGAIN.gate = false;
     keys = ['himo', 'kurabe', 'shiso', 'kazoe', 'wakeru', 'kazuhanashi', 'nakama', 'onajie', 'katachi', 'ana'];
     for (k = 0; k < keys.length; k++) { for (lv = 1; lv <= 3; lv++) { ok(w.WH.TIME_SEC[keys[k]][lv] >= 15 && w.WH.TIME_SEC[keys[k]][lv] <= 60, '秒数が 15〜60 ' + keys[k] + ' lv' + lv); } ok(w.WH.TIME_SEC[keys[k]][1] > w.WH.TIME_SEC[keys[k]][3], 'むずかしい ほど みじかい ' + keys[k]); }
     ok(w.WH.TIME_SEC.hanashi[3] === 0 && w.WH.TIME_SEC.himo[3] === 20 && w.WH.TIME_SEC.onajie[3] === 15, 'おはなし＝時間なし・ひも 20・おなじ え 15（練習帳の〈時間〉を 1問あたりに）');
@@ -25,20 +25,23 @@ document.getElementById('f').onload = function () {
     /* (2) じかんぎれ 1回目 */
     w.WH.ui.timeout();
     r = w.WH.ui.round();
-    ok(r.tries === 1 && r.hint === true && !r.done && el('msg').textContent.indexOf('じかんだよ') >= 0 && tm.left === tm.total, '1回目＝ヒント＋ぼうが もどる tries=' + r.tries);
-    ok(el('next-btn').style.display === 'none', '1回目では つぎへ が 出ない');
-    /* (3) 2回目 */
-    w.WH.ui.timeout();
-    ok(r.done === true && el('next-btn').style.display !== 'none' && tm.timer === null, '2回目＝こたえが 出て 止まる');
-    at = -1; for (i = r.idx + 1; i < r.qs.length; i++) { if (r.qs[i].retest) { at = i; } }
-    ok(r.qs.length === r.planned + 1 && at >= r.idx + 2 && at <= r.idx + 3, 'じかんぎれの あとに もう いちど が 2〜3問 あとに はさまる');
-    ok(el('msg').textContent.indexOf('こたえは これ') >= 0, 'こたえの 文');
+    ok(r.tries === 1 && r.done === true && el('msg').textContent.indexOf('じかんだよ！ あとで') === 0 && tm.timer === null, '1回目＝止まって あとで もう いちど tries=' + r.tries);
+    ok(el('next-btn').style.display !== 'none', '1回目で つぎへ が 出る');
+    at = -1; for (i = r.idx + 1; i < r.qs.length; i++) { if (r.qs[i].retry) { at = i; } }
+    ok(r.qs.length === r.planned + 1 && at === 3, 'じかんぎれの あとに もう いちど が 2問 はさんで 入る');
     /* (4) 正解で 止まる */
+    for (k = 0; k < 2; k++) {
+      el('next-btn').click();
+      q = r.qs[r.idx];
+      ok(tm.timer !== null, 'つぎの 問題で また 動く');
+      w.WH.ui.onChoice(q.answerIndex);
+      ok(tm.timer === null && r.done === true, '正解で 止まる');
+    }
+    /* (3) もう いちど の じかんぎれ */
     el('next-btn').click();
-    q = r.qs[r.idx];
-    ok(tm.timer !== null, 'つぎの 問題で また 動く');
-    w.WH.ui.onChoice(q.answerIndex);
-    ok(tm.timer === null && r.done === true, '正解で 止まる');
+    ok(r.qs[r.idx].retry && r.hint === true && tm.timer !== null, 'もう いちど＝ヒントつきで ぼうが 動く');
+    w.WH.ui.timeout();
+    ok(r.done === true && tm.timer === null && el('msg').textContent.indexOf('じかんだよ。こたえは これ') === 0 && r.qs.length === r.planned + 1, 'もう いちど の じかんぎれ＝こたえ');
     el('play-back').click();
     /* (5) せんせいと＝よんだよ の あとで はじまる */
     w.WH.ui.setMode('sensei'); w.WH.ui.state().g.kazoe.level = 2;
@@ -46,9 +49,10 @@ document.getElementById('f').onload = function () {
     ok(el('tbar').style.display === 'none' && tm.timer === null, 'せんせいと＝よむ まえは ぼうが 動かない');
     w.WH.ui.senseiRead();
     ok(tm.timer !== null && tm.total === w.WH.TIME_SEC.kazoe[2], 'よんだよ の あとに 動く total=' + tm.total);
-    /* じかんぎれ 1回目→ヒント・2回目→こたえ（せんせいと でも）。どうして？ の 途中は 時間が 止まる */
+    /* じかんぎれ 1回目→あとで もう いちど（せんせいと でも）。どうして？ の 途中は 時間が 止まる */
     w.WH.ui.timeout(); r = w.WH.ui.round();
-    ok(r.tries === 1 && !r.done, 'せんせいと じかんぎれ 1回目＝ヒント');
+    ok(r.tries === 1 && r.done && r.qs[3].retry, 'せんせいと じかんぎれ 1回目＝あとで もう いちど');
+    el('next-btn').click(); w.WH.ui.senseiRead();
     q = r.qs[r.idx]; w.WH.ui.onChoice(q.answerIndex);
     ok(r.why === true && tm.timer === null, 'どうして？ の あいだは ぼうが 止まる');
     w.WH.ui.rateWhy(2);
@@ -58,16 +62,17 @@ document.getElementById('f').onload = function () {
     w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('hanashi'); w.WH.ui.begin(); w.WH.ui.senseiRead();
     ok(el('tbar').style.display === 'none' && tm.timer === null, 'おはなし は ぼうなし');
     el('play-back').click();
-    /* (8) ふたつ きく＝組の 秒数は 練習帳の〈時間〉そのまま。1つめの あとの じかんぎれ は のこりの しるし だけ ヒント→2回目は その しるしの こたえ */
+    /* (8) ふたつ きく＝組の 秒数は 練習帳の〈時間〉そのまま。じかんぎれ＝組ごと あとで もう いちど→それでも なら のこりの しるしの こたえ */
     ok(w.WH.PAIR_SEC.himo === 40 && w.WH.PAIR_SEC.shiso === 60 && w.WH.PAIR_SEC.cup === 60 && w.WH.PAIR_SEC.pile === 40 && w.WH.PAIR_SEC.kazoe === 60 && w.WH.PAIR_SEC.wakeru === 90, '組の 秒数＝ひも40・シーソー60・コップ60・まめ40・かぞえる60・わける90');
     w.WH.ui.setMode('hitori'); w.WH.ui.state().g.himo.level = 3; w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('himo');
     q = w.WH.makeKind('himo', 3, 'pair'); w.WH.ui.forceQuestion(q);
     ok(tm.total === 40 && tm.timer !== null, 'ふたつ きく ひも＝40びょう total=' + tm.total);
     w.WH.ui.onChoice(q.parts[0].answerIndex);
     w.WH.ui.timeout(); r = w.WH.ui.round();
-    ok(r.tries === 1 && r.pk.ok[0] && !r.pk.ok[1] && !r.done && el('msg').textContent.indexOf('じかんだよ') === 0 && el('msg').textContent.indexOf('△＝') >= 0 && el('msg').textContent.indexOf('○＝') < 0 && tm.left === tm.total, '1つめの あとの じかんぎれ＝のこりの △ だけ ヒント');
-    w.WH.ui.timeout();
-    ok(r.done === true && tm.timer === null && el('next-btn').style.display !== 'none' && el('choices').getElementsByClassName('choice')[q.parts[1].answerIndex].className.indexOf('right') >= 0, '2回目の じかんぎれ＝△ の こたえ');
+    ok(r.tries === 1 && r.done && r.pk.ok[0] && !r.pk.ok[1] && el('msg').textContent.indexOf('じかんだよ') === 0 && w.WH.ui.choiceNodes()[q.parts[1].answerIndex].className.indexOf('right') < 0 && tm.timer === null, '1つめの あとの じかんぎれ＝△ の こたえは 見せない');
+    q = r.qs[3]; ok(q.retry && q.kind === 'pair', 'ふたつ きく も 組ごと もう いちど');
+    w.WH.ui.forceQuestion(q); w.WH.ui.onChoice(q.parts[0].answerIndex); w.WH.ui.timeout();
+    ok(r.done === true && tm.timer === null && el('next-btn').style.display !== 'none' && w.WH.ui.choiceNodes()[q.parts[1].answerIndex].className.indexOf('right') >= 0, 'もう いちど の じかんぎれ＝△ の こたえ');
     el('play-back').click();
     w.WH.ui.setMode('sensei'); w.WH.ui.state().g.kurabe.level = 3; w.WH.ui.state().lastGenre = "";w.WH.ui.startRound('kurabe'); w.WH.ui.begin();
     q = w.WH.makeKind('kurabe', 3, 'pair', 'cup'); w.WH.ui.forceQuestion(q);
@@ -75,7 +80,7 @@ document.getElementById('f').onload = function () {
     w.WH.ui.senseiRead();
     ok(tm.total === 60 && tm.timer !== null, 'せんせいと ふたつ きく コップ＝60びょう total=' + tm.total);
     w.WH.ui.timeout(); r = w.WH.ui.round();
-    ok(r.tries === 1 && !r.pk.ok[0] && !r.pk.ok[1] && el('msg').textContent.indexOf('○＝') >= 0 && el('msg').textContent.indexOf('△＝') >= 0, 'えらぶ まえの じかんぎれ＝○ と △ の ヒント');
+    ok(r.tries === 1 && r.done && !r.pk.ok[0] && !r.pk.ok[1] && r.qs[3].retry, 'えらぶ まえの じかんぎれ＝あとで もう いちど');
     el('play-back').click();
     put('TIMER checks=' + n + ' fails=' + fails.length + (fails.length ? ' ' + fails.join(' | ') : ''));
     put(fails.length === 0 ? 'TIMER=PASS' : 'TIMER=FAIL');

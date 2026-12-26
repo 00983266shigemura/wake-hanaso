@@ -1269,7 +1269,7 @@
     var n = 0, prev = null, i, q;
     for (i = 0; i < qs.length; i++) {
       q = qs[i];
-      if (q.retest) { continue; }
+      if (q.retry || q.extra) { continue; }
       if (prev && prev.g === q.g && schemaCount(q.g, q.level) >= 2 && prev.schema === q.schema) { n++; }
       prev = q;
     }
@@ -1392,7 +1392,7 @@
     if (q.g === 'onajie') {
       if (q.schema === 'chigau') { return 'となりどうしを くらべてね。' + figNames(q) + ' を 1つずつ みよう'; }
       if (q.schema === 'muki') { return 'あたまの なかで えを まわして、' + figNames(q) + ' を 1つずつ くらべてね'; }
-      return 'まるで かこんだ ところが ちがうよ。' + figNames(q) + ' を 1つずつ くらべてね';
+      return figNames(q) + ' を 1つずつ くらべてね';
     }
     if (q.g === 'katachi') {
       if (q.sub === 'awase') { return 'ますの かずを かぞえてね。2つで ぴったり うまる くみあわせを さがそう'; }
@@ -1885,7 +1885,7 @@
     }
     ok(rep === 0, 'K31 まぜまぜ つづけて おなじ ときかた 0けん（' + rep + '・' + nRounds + 'まわり）');
     a = makeQuestion('himo', 3, null, 'zure'); b = makeQuestion('himo', 3, null, 'zure'); c = makeQuestion('himo', 3, null, 'magari');
-    n = WH.makeLike(a, 'sensei'); n.retest = true;
+    n = WH.makeLike(a, 'sensei'); n.extra = true;
     ok(WH.repeatCount([a, b]) === 1, 'K31 わざと おなじ ときかたを 2もん つづけた ならびは 1けん（' + WH.repeatCount([a, b]) + '）＝けんさが きく');
     ok(WH.repeatCount([a, n, c]) === 0 && WH.repeatCount([a, n, b]) === 1 && n.schema === a.schema, 'K31 もう いちど（K23）は かぞえない');
     if (rep === 0) { out.push('K31 OK まぜまぜ つづけて おなじ ときかた 0けん（' + nRounds + 'まわり）・わざと つづけた ならびは 1けん'); }

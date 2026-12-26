@@ -54,27 +54,28 @@ document.getElementById('f').onload = function () {
     if (used.length < q.need) { used = []; for (i = q.choices.length - 1; i >= 0 && used.length < q.need; i--) { used.push(i); } }
     for (i = 0; i < used.length; i++) { w.WH.ui.onChoice(used[i]); }
   }
-  /* mode 0＝1回で正解 1＝1回まちがえて 正解 2＝2回 まちがえる（答えが 出る） */
-  function answerOne(mode, tag, senseiMode) {
+  /* wrong＝わざと まちがえる。もう いちど（retry）の 問題は ヒントが 出た すがたも 測る */
+  function answerOne(wrong, tag, senseiMode) {
     var r = w.WH.ui.round(), q = r.qs[r.idx];
     if (senseiMode) { w.WH.ui.senseiRead(); if (meas('read_' + tag)) { stop(); } }
+    if (q.retry && meas('hint_' + tag)) { stop(); }
     if (q.kind === 'open') {
       el('open-done').click(); if (meas('why_' + tag)) { stop(); }
       w.WH.ui.rateWhy(1); if (meas('frame_' + tag)) { stop(); }
       w.WH.ui.rateWhy(1);
       return;
     }
-    if (mode >= 1) {
+    if (wrong) {
       answerWrong(q);
-      if (senseiMode && r.why) { if (meas('why_' + tag)) { stop(); } w.WH.ui.rateWhy(mode === 2 ? 0 : 2); }
-      if (meas('hint_' + tag)) { stop(); }
-      if (mode === 2) { answerWrong(q); return; }
+      if (senseiMode && r.why) { if (meas('why_' + tag)) { stop(); } w.WH.ui.rateWhy(q.retry ? 0 : 2); }
+      if (!q.retry && !q.extra && meas('miss_' + tag)) { stop(); }
+      return;
     }
     answerRight(q);
     if (senseiMode && r.why) { if (meas('why_' + tag)) { stop(); } w.WH.ui.rateWhy(2); }
   }
-  function playRound(gid, senseiMode) {
-    var q, r, planned0, qq;
+  function playRound(gid, senseiMode, allWrong) {
+    var q, r, planned0, qq, nr = 0, nw = 0;
     w.WH.ui.setMode(senseiMode ? 'sensei' : 'hitori');
     w.WH.ui.state().lastGenre = "";w.WH.ui.startRound(gid);
     if (senseiMode) { if (meas('ready')) { stop(); } w.WH.ui.begin(); }
@@ -82,7 +83,9 @@ document.getElementById('f').onload = function () {
     for (q = 0; q < 24 && el('scr-result').style.display === 'none'; q++) {
       r = w.WH.ui.round(); qq = r.qs[r.idx];
       if (meas('play_' + gid + (senseiMode ? '_s' : '') + '_' + qq.g)) { stop(); }
-      answerOne(q === 1 ? 1 : (q === 3 ? 2 : 0), gid + (senseiMode ? '_s' : ''), senseiMode);
+      /* 2問目と 4問目を まちがえる→ 1つめの もう いちど は 正解・2つめは また まちがい（こたえが 出る） */
+      if (qq.retry) { nr++; } else if (qq.kind !== 'open' && (allWrong || q === 1 || q === 3)) { nw++; }
+      answerOne(allWrong || (qq.retry ? nr === 2 : (q === 1 || q === 3)), gid + (senseiMode ? '_s' : ''), senseiMode);
       played++;
       if (el('next-btn').style.display === 'none') { errs.push(gid + ' ' + q + ' つぎへ が 出ない（' + qq.g + ' ' + qq.sub + '）'); el('next-btn').style.display = 'inline-block'; }
       if (meas('ans_' + gid + (senseiMode ? '_s' : ''))) { stop(); }
@@ -90,12 +93,13 @@ document.getElementById('f').onload = function () {
     }
     r = w.WH.ui.round();
     expected += r.qs.length;
+    if (nr !== nw) { errs.push(gid + ' もう いちど の 数が ちがう ' + nr + ' vs ' + nw); }
     if (el('scr-result').style.display === 'none') { errs.push(gid + ' けっかに つかない'); }
     if (meas('result_' + gid + (senseiMode ? '_s' : ''))) { stop(); }
     el('res-home').click();
   }
   try {
-    w.WH.seed(7);
+    w.WH.seed(7); w.AGAIN.gate = false;   /* 連打よけの 待ちは 自己点検（K21）で 見る */
     if (!/timer=1/.test(location.hash)) { w.WH.ui.setTimer(false); }
     w.WH.ui.state().perRound = 5;
     if (meas('home')) { stop(); }
@@ -117,9 +121,14 @@ document.getElementById('f').onload = function () {
       if (q.kind !== 'open') {
         r = w.WH.ui.round();
         answerWrong(q); if (senseiMode && r.why) { if (meas(tag + '_w')) { stop(); } w.WH.ui.rateWhy(2); }
+        if (!r.done || !r.qs[3] || !r.qs[3].retry) { errs.push(tag + ' あとで もう いちど に ならない'); }
+        if (meas(tag + '_m')) { stop(); }
+        r.whyDone = false; q = r.qs[3]; w.WH.ui.forceQuestion(q);
+        if (senseiMode) { w.WH.ui.senseiRead(); }
         if (meas(tag + '_h')) { stop(); }
-        if (!r.done) { answerWrong(q); }
-        if (!r.done) { errs.push(tag + ' こたえが 出ない'); }
+        if (q.kind === 'pair') { w.WH.ui.onChoice(q.parts[0].answerIndex); if (meas(tag + '_h2')) { stop(); } }
+        answerWrong(q); if (senseiMode && r.why) { w.WH.ui.rateWhy(2); }
+        if (!r.done || el('msg').textContent.indexOf('こたえは これ') < 0) { errs.push(tag + ' こたえが 出ない'); }
         if (meas(tag + '_a')) { stop(); }
       }
       el('play-back').click();
@@ -142,6 +151,8 @@ document.getElementById('f').onload = function () {
     w.WH.ui.state().g.hanashi.level = 2;
     for (gi = 0; gi < gids.length; gi++) { playRound(gids[gi], true); }
     playRound('hanashi', true);
+    /* 8もん ぜんぶ まちがえる＝玉（すすみぐあい）が いちばん ふえる すがた */
+    w.WH.ui.state().perRound = 8; playRound('kazoe', false, true); w.WH.ui.state().perRound = 5;
     if (meas('homeafter')) { stop(); }
     el('zukan-btn').click();
     if (meas('zukan')) { stop(); }
